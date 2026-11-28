@@ -142,10 +142,9 @@ function heroHtml() {
         are met — no gatekeeper, no guesswork.
       </p>
       <div class="hero-actions">
-        <a href="#/lock" class="btn btn-primary">Lock a link</a>
         ${
           hasPaths
-            ? `<button type="button" class="btn btn-ghost" id="heroPathBtn">Explore a path</button>`
+            ? `<button type="button" class="btn btn-primary" id="heroPathBtn">Explore a path</button>`
             : ""
         }
       </div>
@@ -228,7 +227,6 @@ function toolbarHtml() {
         ${icon("menu", "", 16)}
       </button>
       ${modeHtml()}
-      <a href="#/lock" class="btn btn-secondary feed-tool-cta">Lock a link</a>
     </div>`;
 }
 

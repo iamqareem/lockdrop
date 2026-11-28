@@ -1,8 +1,7 @@
 import { json, fail, readJson } from "../_lib/http.js";
 import { query, execute } from "../_lib/turso.js";
 import { unseal } from "../_lib/crypto.js";
-import { verifyEscrowPayment, toUnits } from "../_lib/polygon.js";
-import { expectedFeeBps } from "../_lib/tiers.js";
+import { verifyTonPayment } from "../_lib/ton.js";
 import { rateLimit } from "../_lib/auth.js";
 const AD_TASK_SECONDS = 8;
 function generateId(length = 16) {
@@ -56,29 +55,18 @@ const onRequestPost = async ({ request, env }) => {
     return fail("This drop does not offer a sponsored unlock. Pay to unlock it.", 400);
   }
   if (!isFree && !wantsAd) {
-    const txHash = (body?.txHash || "").trim();
-    if (!txHash) return fail("A transaction hash is required to unlock this drop.");
-    const escrowAddress = (env.ESCROW_ADDRESS || "").trim();
-    if (!escrowAddress) {
-      return fail("The escrow contract is not configured on this deployment.", 503);
-    }
-    let amountUnits;
-    try {
-      amountUnits = toUnits(drop.price, drop.token_decimals);
-    } catch {
-      return fail("The stored price for this drop is invalid.", 500);
-    }
-    const feeBps = expectedFeeBps(drop.unlock_mode);
-    if (feeBps === null) {
-      return fail("This drop does not accept payments.", 400);
-    }
-    const payment = await verifyEscrowPayment(env, txHash, {
-      escrowAddress,
+    const reference = (body?.txHash || "").trim();
+    if (!reference) return fail("A payment reference is required.");
+    const existing = await query(
+      env,
+      "SELECT id FROM unlocks WHERE tx_hash = ? LIMIT 1",
+      [reference]
+    );
+    if (existing.length) return fail("This payment has already been used.", 409);
+    const payment = await verifyTonPayment(env, {
       dropId: drop.id,
-      sellerWallet: drop.seller_wallet,
-      tokenAddress: drop.token_address,
-      amountUnits,
-      expectedFeeBps: feeBps
+      token: drop.token_symbol,
+      amount: drop.price
     });
     if (!payment.ok) {
       return json({ error: payment.reason, verified: false }, 402);
@@ -92,9 +80,9 @@ const onRequestPost = async ({ request, env }) => {
     await execute(
       env,
       "INSERT INTO unlocks (id, drop_id, buyer, tx_hash, method, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-      [generateId(), drop.id, "", payment.txHash ?? txHash, "chain", (/* @__PURE__ */ new Date()).toISOString()]
+      [generateId(), drop.id, "", reference, "ton", (/* @__PURE__ */ new Date()).toISOString()]
     ).catch(() => void 0);
-    return json({ url: url2, method: "chain", txHash: payment.txHash ?? txHash });
+    return json({ url: url2, method: "ton", txHash: reference });
   }
   if (!wantsAd) {
     return fail("Start the sponsored task before unlocking.", 428);

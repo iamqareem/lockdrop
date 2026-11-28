@@ -14,7 +14,7 @@
 import { state } from "./state.js";
 import { loadConfig } from "./config.js";
 import { loadTursoConfig } from "./turso.js";
-import { restoreAccount } from "./wallet.js";
+import { restoreTon } from "./wallet.js";
 import { escapeHtml } from "./util.js";
 
 import { parseHash, render } from "./core/router.js";
@@ -86,7 +86,7 @@ export async function boot() {
    * an account is a network round trip of its own. It is restored in the
    * background so it never delays the first paint.
    */
-  restoreAccount()
+  restoreTon()
     .then((address) => {
       state.walletAddress = address;
       if (address) {

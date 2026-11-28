@@ -22,7 +22,7 @@ import {
   verdictClass,
   copyText,
 } from "../../util.js";
-import { sendEscrowPayment, TIERS } from "../../wallet.js";
+import { sendTonPayment, TON_TOKENS } from "../../wallet.js";
 import { hasAdsgram, hasMonetag, isTelegramContext, monetagLink, runAdsgramReward } from "../../ads.js";
 import { paymentState } from "./state.js";
 
@@ -314,24 +314,21 @@ async function renderDropView(dropId) {
     statusEl.classList.remove("hidden");
 
     try {
-      const config = await import("../config.js");
-      const runtime = config.getConfig();
-
-      const txHash = await sendEscrowPayment({
-        escrowAddress: runtime.escrowAddress,
-        dropId: drop.id,
-        sellerWallet: drop.sellerWallet,
-        tokenAddress: drop.tokenAddress,
-        tokenDecimals: drop.tokenDecimals,
+      const token = String(drop.tokenSymbol || "GRAM").toUpperCase();
+      if (!TON_TOKENS[token]) {
+        throw new Error("Only GRAM, USDT and USDC payments are accepted.");
+      }
+      const reference = await sendTonPayment({
+        token,
         price: drop.price,
-        tier: drop.feeTier ?? (drop.unlockMode === "paid_pure" ? TIERS.PREMIUM : TIERS.STANDARD),
+        dropId: drop.id,
         onStatus: (message) => {
           statusEl.textContent = message;
         },
       });
 
-      statusEl.textContent = "Verifying the escrow payment…";
-      const result = await api.unlock({ dropId: drop.id, txHash });
+      statusEl.textContent = "Verifying the TON payment…";
+      const result = await api.unlock({ dropId: drop.id, txHash: reference });
       reveal(result.url);
     } catch (err) {
       showError(err instanceof Error ? err.message : "The payment failed.");

@@ -21,7 +21,8 @@ import { defineService } from "../../core/service.js";
 import { brandMark, icon } from "../../icons.js";
 import { CATEGORIES, CATEGORY_BY_ID, quickCheck } from "../../categories.js";
 import { feeTierFor } from "../../shared/drop.js";
-import { escapeHtml, debounce, copyText, isAddress } from "../../util.js";
+import { escapeHtml, debounce, copyText } from "../../util.js";
+import { isTonAddress } from "../../wallet.js";
 import { lockState } from "./state.js";
 
 const TOKENS = [
@@ -337,7 +338,7 @@ function stepThreeHtml() {
         <div class="field">
           <span class="label-mono">Your payout wallet</span>
           <input id="step3Seller" type="text" spellcheck="false" class="input mono"
-            placeholder="0x…" value="${escapeHtml(lockState.sellerWallet)}" />
+            placeholder="UQ…" value="${escapeHtml(lockState.sellerWallet)}" />
           <span class="hint">Connect a wallet to fill it automatically.</span>
         </div>`
         }
@@ -667,8 +668,8 @@ function wireCreateView() {
     clearError("step3Error");
 
     if (!isFree) {
-      if (!isAddress(lockState.sellerWallet)) {
-        showError("step3Error", "Enter a valid payout wallet address (0x…).");
+      if (!isTonAddress(lockState.sellerWallet)) {
+        showError("step3Error", "Enter a valid TON payout wallet address (UQ…).");
         return;
       }
       if (!Number.isFinite(Number(lockState.price)) || Number(lockState.price) <= 0) {

@@ -188,8 +188,8 @@ export function renderShell(activeView, mainHtml) {
       state.connecting = true;
       state.walletError = "";
       try {
-        const { connectWallet } = await import("../wallet.js");
-        state.walletAddress = await connectWallet();
+        const { connectTon } = await import("../wallet.js");
+        state.walletAddress = await connectTon();
         // The connected wallet is the natural payout address.
         state.sellerWallet = state.walletAddress;
         bus.emit("wallet:connected", state.walletAddress);

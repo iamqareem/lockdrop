@@ -7,7 +7,6 @@ import { CATEGORY_BY_ID } from "../_lib/verify/categories.js";
 import {
   PUBLIC_DROP_COLUMNS,
   generateDropId,
-  isValidAddress,
   normaliseAddress,
   toPublicDrop
 } from "../_lib/drops.js";
@@ -104,20 +103,26 @@ const onRequestPost = async ({ request, env }) => {
     return fail("Unknown unlock mode.");
   }
   const isFree = unlockMode === "free_ad";
-  const sellerWallet = normaliseAddress(body.sellerWallet || ZERO_ADDRESS);
-  const tokenAddress = normaliseAddress(body.tokenAddress || ZERO_ADDRESS);
-  const tokenSymbol = (body.tokenSymbol || "POL").trim().slice(0, 12);
-  const tokenDecimals = Number.isInteger(body.tokenDecimals) ? Number(body.tokenDecimals) : 18;
+  const tonSeller = String(body.sellerWallet || "").trim();
+  const isTonSeller = /^(UQ|EQ|kQ|0Q)[A-Za-z0-9_-]{46}$/.test(tonSeller) || /^0:[0-9a-fA-F]{64}$/.test(tonSeller);
+  const sellerWallet = isFree
+    ? ZERO_ADDRESS
+    : isTonSeller
+      ? tonSeller
+      : normaliseAddress(tonSeller || ZERO_ADDRESS);
+  const tokenAddress = ZERO_ADDRESS;
+  const tokenSymbol = (body.tokenSymbol || "GRAM").trim().slice(0, 12).toUpperCase();
+  const tokenDecimals = tokenSymbol === "GRAM" ? 9 : 6;
   const price = String(body.price ?? "0").trim();
   if (!isFree) {
-    if (!isValidAddress(sellerWallet)) {
-      return fail("Enter a valid payout wallet address.");
+    if (!isTonSeller) {
+      return fail("Enter a valid TON payout wallet address.");
     }
-    if (!isValidAddress(tokenAddress)) {
-      return fail("Invalid token address.");
+    if (!["GRAM", "USDT", "USDC"].includes(tokenSymbol)) {
+      return fail("Only GRAM, USDT and USDC are accepted.");
     }
-    if (!/^\d+(\.\d+)?$/.test(price) || Number(price) <= 0) {
-      return fail("Price must be greater than zero.");
+    if (price !== (tokenSymbol === "GRAM" ? "5" : "8")) {
+      return fail(tokenSymbol === "GRAM" ? "The GRAM price is 5." : "The price is 8 USDT.");
     }
   }
   let report;
