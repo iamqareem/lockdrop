@@ -129,7 +129,18 @@ node scripts/import-kb.mjs "Beejs Networking Essentials"
 The script uses the `gdrive` CLI to list a Drive folder, download each
 markdown file, capture its `ViewUrl`, derive order from front matter (with
 filename fallbacks) and pick the stage label from the Master Technical Index.
-It merges the path into `public/data/roadmaps.json`. Seeding then publishes
+It merges the path into `public/data/roadmaps.json`.
+
+After seeding, paid paths are gated explicitly:
+
+```sh
+node scripts/gate-roadmaps.mjs
+```
+
+`scripts/kb-gating.json` names the paid paths and their price (currently Beej
+Git Essentials and Linux From Scratch at 5 GRAM). Gating sets the drops to
+`paid_pure`; `/api/unlock` still verifies the real on-chain payment before
+releasing the URL. Seeding then publishes
 each step with `roadmapSlug`/`stepSlug` and the Drive link as the sealed URL.
 
 Localized, benefit-led step summaries live in `scripts/kb-summaries.json`.
