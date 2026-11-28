@@ -1,6 +1,83 @@
 {
   "roadmaps": [
     {
+      "id": "18AKqDf-Vu6yNiD-W0qXseYPrVFYLj3a3",
+      "slug": "beejs-git-essentials",
+      "title": "Beejs Git Essentials",
+      "track": "git-ops",
+      "summary": "The Beejs Git Essentials path, from the LockDrop Knowledge Base.",
+      "stages": [
+        {
+          "index": 1,
+          "name": "Beej's Guide to Git",
+          "from": 1,
+          "to": 5
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "indexContext": "id:beej-git-01",
+          "id": "beej-git-01",
+          "slug": "beej-git-01-git-basics-github-head-branching",
+          "title": "Git Fundamentals, GitHub Setup, HEAD & Branching",
+          "summary": "Distributed version control mental model, the core clone-stage-commit-push loop, GitHub authentication (CLI, SSH, PAT), git log and detached HEAD navigation, and fast-forward vs. divergent merges.",
+          "source": "Beej's Guide to Git",
+          "track": "git-ops",
+          "viewUrl": "https://docs.google.com/document/d/1c-IP-Tw4KYrFAf8R6imeFWUWAn3RqHu4/edit?usp=drivesdk&ouid=110610665826745549694&rtpof=true&sd=true",
+          "driveId": "1c-IP-Tw4KYrFAf8R6imeFWUWAn3RqHu4"
+        },
+        {
+          "n": 2,
+          "indexContext": "id:beej-git-02",
+          "id": "beej-git-02",
+          "slug": "beej-git-02-conflicts-gitignore-remotes-diffs-collaboration",
+          "title": "Conflict Resolution, .gitignore, Remotes, Diffs & Team Workflows",
+          "summary": "Resolving conflict markers, subdirectory & .gitignore rules, managing multiple remotes and remote-tracking branches, the four Git file states, reading git diff, safe file moves/deletes, and team collaboration/rebasing workflows.",
+          "source": "Beej's Guide to Git",
+          "track": "git-ops",
+          "viewUrl": "https://docs.google.com/document/d/1bssztaHJz8KieEPJ8uQO1KG6Yba-s8nw/edit?usp=drivesdk&ouid=110610665826745549694&rtpof=true&sd=true",
+          "driveId": "1bssztaHJz8KieEPJ8uQO1KG6Yba-s8nw"
+        },
+        {
+          "n": 3,
+          "indexContext": "id:beej-git-03",
+          "id": "beej-git-03",
+          "slug": "beej-git-03-interactive-rebase-stashing-prs-revert-reset",
+          "title": "Interactive Rebase, Stashing, Pull Requests, Reverting & Resetting",
+          "summary": "Cleaning local history with interactive rebase (squash/fixup), shelving work-in-progress with git stash, GitHub fork and pull request workflows, safe history undo with git revert, destructive/non-destructive git reset modes, and reflog recovery basics.",
+          "source": "Beej's Guide to Git",
+          "track": "git-ops",
+          "viewUrl": "https://docs.google.com/document/d/1Rvkb_sawbyQNNa3BKX5sa43UpeyXroDi/edit?usp=drivesdk&ouid=110610665826745549694&rtpof=true&sd=true",
+          "driveId": "1Rvkb_sawbyQNNa3BKX5sa43UpeyXroDi"
+        },
+        {
+          "n": 4,
+          "indexContext": "id:beej-git-04",
+          "id": "beej-git-04",
+          "slug": "beej-git-04-reflog-patch-cherry-pick-blame-config-identity",
+          "title": "Reflog Recovery, Patch Mode, Cherry-Pick, Blame, Config, Aliases & Identity",
+          "summary": "Recovering deleted branches via git reflog, hunk-level staging and resetting with -p, porting single commits with cherry-pick, line-level history with git blame, local/global configuration, custom aliases, SSH/GPG commit signing, amending, and difftool/mergetool setup.",
+          "source": "Beej's Guide to Git",
+          "track": "git-ops",
+          "viewUrl": "https://docs.google.com/document/d/1jl-diG5zuDGhgk0rqCVl2ZD7jSPoGibm/edit?usp=drivesdk&ouid=110610665826745549694&rtpof=true&sd=true",
+          "driveId": "1jl-diG5zuDGhgk0rqCVl2ZD7jSPoGibm"
+        },
+        {
+          "n": 5,
+          "indexContext": "id:beej-git-05",
+          "id": "beej-git-05",
+          "slug": "beej-git-05-submodules-tags-worktrees-playgrounds-reference",
+          "title": "Submodules, Tags, Worktrees, Local Playgrounds & Quick Reference",
+          "summary": "Pinning nested repositories with git submodules, creating and pushing lightweight vs. annotated tags, working on multiple branches simultaneously with git worktree, building local bare-repo sandboxes, escaping CLI editors, resolving common Git errors, and a consolidated command cheat sheet.",
+          "source": "Beej's Guide to Git",
+          "track": "git-ops",
+          "viewUrl": "https://docs.google.com/document/d/1wy63jbEtwDJC0AsqH7M1R4tYsSb-HpK9/edit?usp=drivesdk&ouid=110610665826745549694&rtpof=true&sd=true",
+          "driveId": "1wy63jbEtwDJC0AsqH7M1R4tYsSb-HpK9"
+        }
+      ]
+    },
+    {
       "id": "1GQtvczW54a4qMar1NFMCyTnuSuv0ysWq",
       "slug": "beejs-networking-essentials",
       "title": "Beejs Networking Essentials",
