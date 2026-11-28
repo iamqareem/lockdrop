@@ -43,7 +43,6 @@ binding = "AI"
 
 # Plain (non-secret) environment values. Secrets live in `wrangler secret put`.
 [vars]
-POLYGON_RPC_URL = "https://polygon-bor-rpc.publicnode.com"
 AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8"
 AI_DAILY_BUDGET = "8000"
 # Adsgram rewarded-video block id (Telegram Mini App). Empty until set.
@@ -56,7 +55,8 @@ MONETAG_DIRECT_LINK = ""
 #   TURSO_AUTH_TOKEN       Turso bearer token
 #   LOCKDROP_MASTER_KEY    64 hex characters (32 bytes)
 #   ADMIN_TOKEN            admin bearer token
-#   ESCROW_ADDRESS         deployed PolygonEscrow.sol address
+#   TON_WALLET_ADDRESS     TON address that receives GRAM / USDT / USDC payments
+#   TONAPI_TOKEN           optional TonAPI key for higher verification rate limits
 #   ADSGRAM_BLOCK_ID       Adsgram rewarded-video block (Telegram)
 #   MONETAG_DIRECT_LINK    Monetag smartlink for web sponsored tasks
 #   OPENROUTER_API_KEY     optional fallback judge

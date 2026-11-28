@@ -20,27 +20,15 @@ import { bus } from "../../core/bus.js";
 import { defineService } from "../../core/service.js";
 import { brandMark, icon } from "../../icons.js";
 import { CATEGORIES, CATEGORY_BY_ID, quickCheck } from "../../categories.js";
-import { feeTierFor } from "../../shared/drop.js";
 import { escapeHtml, debounce, copyText } from "../../util.js";
 import { isTonAddress } from "../../wallet.js";
 import { lockState } from "./state.js";
 
+/** Flat TON prices; the backend enforces the same values. */
 const TOKENS = [
-  {
-    symbol: "POL",
-    address: "0x0000000000000000000000000000000000000000",
-    decimals: 18,
-  },
-  {
-    symbol: "USDT",
-    address: "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
-    decimals: 6,
-  },
-  {
-    symbol: "USDC",
-    address: "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
-    decimals: 6,
-  },
+  { symbol: "GRAM", address: "0x0000000000000000000000000000000000000000", decimals: 9, price: "5" },
+  { symbol: "USDT", address: "0x0000000000000000000000000000000000000000", decimals: 6, price: "8" },
+  { symbol: "USDC", address: "0x0000000000000000000000000000000000000000", decimals: 6, price: "8" },
 ];
 
 const UNLOCK_MODES = [
@@ -55,15 +43,6 @@ const UNLOCK_MODES = [
     hint: "Free to unlock after an ~8-second ad.",
   },
 ];
-
-/**
- * The fee tier a mode is sold at, read from the shared contract mirror so the
- * browser never hard-codes the fee. `npm run check` keeps it in step with
- * the compiled contract.
- */
-function modeTier(mode) {
-  return feeTierFor(mode);
-}
 
 const STEP_LABELS = ["name", "link", "price"];
 
@@ -261,11 +240,6 @@ function stepThreeHtml() {
   const mode = UNLOCK_MODES.find((m) => m.id === lockState.unlockMode) ?? UNLOCK_MODES[0];
   const token = TOKENS.find((t) => t.address === lockState.tokenAddress) ?? TOKENS[0];
   const isFree = lockState.unlockMode === "free_ad";
-  const fee = modeTier(lockState.unlockMode);
-  const feeBps = fee?.bps ?? 0;
-  const feePercent = feeBps / 100;
-  const price = Number(lockState.price) || 0;
-  const net = price * (1 - feeBps / 10000);
 
   return `
     <div class="prompt">
@@ -282,9 +256,7 @@ function stepThreeHtml() {
         ${
           isFree
             ? "free to unlock — a sponsored task opens it"
-            : `platform fee ${feePercent}% — you keep ${net.toFixed(4)} ${escapeHtml(
-                token.symbol
-              )}`
+            : `${escapeHtml(lockState.price)} ${escapeHtml(token.symbol)} to unlock · paid on TON`
         }
       </p>
     </div>
@@ -330,7 +302,7 @@ function stepThreeHtml() {
               (t) => `
               <button type="button" class="${
                 lockState.tokenAddress === t.address ? "is-active" : ""
-              }" data-token="${t.address}">${t.symbol}</button>`
+              }" data-token="${t.symbol}">${t.symbol}</button>`
             ).join("")}
           </div>
         </div>
@@ -364,7 +336,7 @@ function successHtml() {
         ${
           drop.unlockMode === "free_ad"
             ? "Free via sponsored task"
-            : `${escapeHtml(drop.price)} ${escapeHtml(drop.tokenSymbol)} · Polygon PoS`
+            : `${escapeHtml(drop.price)} ${escapeHtml(drop.tokenSymbol)} · TON`
         }
       </p>
       <div class="urlbox" style="margin-top:16px">
@@ -648,9 +620,10 @@ function wireCreateView() {
 
   document.querySelectorAll("[data-token]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      lockState.tokenAddress = btn.getAttribute("data-token") || TOKENS[0].address;
-      const token = TOKENS.find((t) => t.address === lockState.tokenAddress);
-      if (token) lockState.tokenSymbol = token.symbol;
+      const token = TOKENS.find((t) => t.symbol === btn.getAttribute("data-token")) ?? TOKENS[0];
+      lockState.tokenAddress = token.address;
+      lockState.tokenSymbol = token.symbol;
+      lockState.price = token.price;
       renderCreateView();
     });
   });

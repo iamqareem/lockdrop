@@ -1,10 +1,9 @@
 /**
- * The escrow gateway.
+ * The backend gateway.
  *
- * These are the two operations that cannot happen in the browser: sealing a
+ * These are the operations that cannot happen in the browser: sealing a
  * URL (which needs the master key) and releasing it (which needs a verified
- * on-chain payment). They run as Cloudflare Pages Functions — part of the
- * Cloudflare Pages project, not a separate server.
+ * TON payment). They run as Cloudflare Pages Functions.
  *
  * Everything the frontend *reads* goes straight to Turso instead; see
  * `drops.js` and `turso.js`.
@@ -35,7 +34,7 @@ async function request(path, { method = "GET", body, headers = {} } = {}) {
     throw new ApiError(
       err instanceof Error && err.name === "AbortError"
         ? "The request timed out."
-        : "The escrow service could not be reached.",
+        : "The gateway service could not be reached.",
       0,
       null
     );
@@ -63,8 +62,6 @@ async function request(path, { method = "GET", body, headers = {} } = {}) {
 
 export const api = {
   config: () => request("/config"),
-
-  contract: () => request("/contract"),
 
   createDrop: (body) => request("/drops", { method: "POST", body }),
 

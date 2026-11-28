@@ -23,7 +23,6 @@ import { paintWalletButtons } from "./core/shell.js";
 
 /* The services that own their state. */
 import "./services/admin/index.js";
-import "./services/contract/index.js";
 import "./services/feed/index.js";
 import "./services/lock/index.js";
 import "./services/payment/index.js";
@@ -55,26 +54,17 @@ export async function boot() {
   }
 
   /*
-   * Two independent sources. The Turso read config is what the feed needs;
-   * the gateway config is what locking and unlocking need. Neither blocks
-   * the other, and neither blocks the first paint — the feed reads Turso
-   * directly, so the escrow gateway has no say in when the page appears.
+   * The feed reads Turso directly, so config readiness never blocks the
+   * first paint. The gateway config still supplies ads and feature flags.
    */
   const tursoReady = loadTursoConfig().then((config) => {
     state.tursoReady = Boolean(config);
     return config;
   });
 
-  loadConfig()
-    .then((gateway) => {
-      state.escrowReady = Boolean(gateway?.escrowAddress);
-      // The feed does not care; the wizard does. Only re-render if that is
-      // what is on screen, so the feed is never fetched twice.
-      if (state.escrowReady && parseHash().view !== "feed") render();
-    })
-    .catch(() => {
-      /* the escrow gateway is optional for reading the feed */
-    });
+  loadConfig().catch(() => {
+    /* the gateway is optional for reading the feed */
+  });
 
   await tursoReady;
 

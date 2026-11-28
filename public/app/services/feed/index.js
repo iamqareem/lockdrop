@@ -135,7 +135,7 @@ function heroHtml() {
   return `
     <section class="feed-hero" aria-labelledby="heroTitle">
       <div class="hero-grid" aria-hidden="true"></div>
-      <p class="hero-eyebrow">Peer-to-peer escrow · Polygon PoS</p>
+      <p class="hero-eyebrow">Peer-to-peer escrow · TON</p>
       <h1 class="hero-title" id="heroTitle">Knowledge, sealed and shared.</h1>
       <p class="hero-copy">
         Lock a file or link, let it be verified, and release it when the terms

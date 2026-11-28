@@ -19,7 +19,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          # Hardhat 3 requires Node 22.13 or later.
+          # Native ES modules, so Node 22 is enough.
           node-version: "22"
           cache: npm
 
@@ -29,11 +29,8 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Check ABI selectors, contract artifact, category sync and Turso read path
+      - name: Check category sync and Turso read path
         run: npm run check
 
       - name: Unit tests
         run: npm test
-
-      - name: Contract tests
-        run: npm run contract:test

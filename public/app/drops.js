@@ -4,7 +4,7 @@
  * These queries go straight to Turso from the browser — no Functions in the
  * path — using the read-only token in `public/turso.json`.
  *
- * The projection and the fee tiers come from `shared/drop.js`, which the
+ * The projection comes from `shared/drop.js`, which the browser and the
  * server imports too, so the two data paths cannot drift.
  */
 import { query } from "./turso.js";

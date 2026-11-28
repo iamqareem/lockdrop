@@ -5,9 +5,8 @@
  *
  *   public/turso.json  — the read-only Turso config. The feed comes from
  *                         here and works even with no backend at all.
- *   /api/config        — the escrow gateway config (escrow address, fee
- *                         tiers, ad ids). Only needed for locking and
- *                         unlocking, so its absence only disables those.
+ *   /api/config        — runtime settings (ads, TON prices, feature flags).
+ *                         Its absence only disables those extras.
  */
 
 let gatewayConfig = null;
@@ -16,18 +15,17 @@ let pending = null;
 
 const FALLBACK = {
   categories: [],
-  escrowAddress: "",
-  polygonRpc: null,
-  feeTiers: {},
+  tonWallet: "",
+  tonPrices: { GRAM: "5", USDT: "8", USDC: "8" },
+  tonTokens: ["GRAM", "USDT", "USDC"],
   ads: { adsgramBlockId: "", monetagLink: "" },
   adminConfigured: false,
   features: { ai: false, openrouter: false },
 };
 
 /**
- * Loads the escrow gateway config.
- * Never throws: a missing gateway simply means locking and unlocking are
- * unavailable, while the feed keeps working.
+ * Loads the runtime config. Never throws: a missing gateway only disables
+ * the extras, while the feed keeps working.
  */
 export async function loadConfig(force = false) {
   if (gatewayConfig && !force) return gatewayConfig;
@@ -53,9 +51,4 @@ export async function loadConfig(force = false) {
 
 export function getConfig() {
   return gatewayConfig ?? { ...FALLBACK };
-}
-
-/** True when the escrow gateway (Pages Functions) is reachable. */
-export function isEscrowAvailable() {
-  return gatewayAvailable;
 }

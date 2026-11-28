@@ -2,8 +2,7 @@
  * Payment service — a single drop: the checkout page.
  *
  * The URL is never present in the page source. It is fetched from /api/unlock
- * only after the server has confirmed the payment (or the sponsored task),
- * which is the entire point of moving the escrow server-side.
+ * only after the server has confirmed the TON payment (or the sponsored task).
  *
  * Owns its state in `./state.js`; the rest of the app only ever links to
  * `#/drop/<id>` and lets this service resolve what that means.
@@ -29,9 +28,6 @@ import { paymentState } from "./state.js";
 function detailHtml(drop) {
   const isFree = drop.unlockMode === "free_ad" || drop.isAdminAd;
   const category = CATEGORY_BY_ID.get(drop.categoryId);
-  const feeBps = drop.feeBps ?? (drop.unlockMode === "paid_pure" ? 500 : 300);
-  const feePercent = feeBps / 100;
-  const sellerPercent = 100 - feePercent;
 
   return `
     <div class="narrow stack">
@@ -86,11 +82,10 @@ function detailHtml(drop) {
           <div class="kv"><dt>Price</dt><dd>${escapeHtml(
             formatPrice(drop.price, drop.tokenSymbol)
           )}</dd></div>
-          <div class="kv"><dt>Seller (${sellerPercent}%)</dt><dd>${escapeHtml(
+          <div class="kv"><dt>Seller</dt><dd>${escapeHtml(
             shortAddress(drop.sellerWallet)
           )}</dd></div>
-          <div class="kv"><dt>Platform fee</dt><dd>${feePercent}%</dd></div>
-          <div class="kv"><dt>Network</dt><dd>Polygon PoS</dd></div>
+          <div class="kv"><dt>Network</dt><dd>TON</dd></div>
         </div>`
         }
 
@@ -158,7 +153,7 @@ function detailHtml(drop) {
 
       <p class="tiny subtle" style="text-align:center;margin:0">
         The destination is encrypted at rest and released only after the server
-        confirms payment on Polygon PoS.
+        confirms payment on TON.
       </p>
     </div>`;
 }

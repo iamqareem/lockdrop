@@ -23,7 +23,6 @@ const ROUTES = {
   drop: "drop",
   create: "lock",
   admin: "admin",
-  contract: "contract",
 };
 
 export function parseHash() {
@@ -35,7 +34,6 @@ export function parseHash() {
   if (hash === "#/lock") return { view: "create" };
   if (hash === "#/drops") return { view: "feed" };
   if (hash === "#/admin") return { view: "admin" };
-  if (hash === "#/contract") return { view: "contract" };
   // The feed is the front door.
   return { view: "feed" };
 }

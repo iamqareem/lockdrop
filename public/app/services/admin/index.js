@@ -99,7 +99,6 @@ function dashboardHtml(drops) {
           <p class="feed-subtitle">Publish sponsored drops and moderate the feed.</p>
         </div>
         <div class="btn-row">
-          <a href="#/contract" class="btn btn-secondary">Escrow source</a>
           <button id="adminLogoutBtn" type="button" class="btn btn-secondary">Lock</button>
         </div>
       </div>

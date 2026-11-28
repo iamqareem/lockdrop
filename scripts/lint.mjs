@@ -18,7 +18,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 
 const ROOTS = ["functions", "public", "scripts", "tests", "test"];
-const SKIP = new Set(["node_modules", ".git", ".hardhat", "dist", "public/assets"]);
+const SKIP = new Set(["node_modules", ".git", "dist", "public/assets"]);
 
 const files = [];
 for (const dir of ROOTS) {

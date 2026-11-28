@@ -17,8 +17,6 @@ export const state = {
 
   /** True when the direct Turso read path is configured. */
   tursoReady: false,
-  /** True when the escrow gateway (Pages Functions) is reachable. */
-  escrowReady: false,
 };
 
 const listeners = new Set();

@@ -1,17 +1,15 @@
 /**
  * Helpers for reading and writing drops.
  *
- * The public shape and the fee tiers live in `public/app/shared/drop.js` so
- * that the browser — which reads Turso directly — and the server cannot
- * disagree about them.
+ * The public shape lives in `public/app/shared/drop.js` so that the browser
+ * — which reads Turso directly — and the server cannot disagree about it.
  */
 import {
   PUBLIC_DROP_COLUMNS,
   toPublicDrop,
-  feeTierFor,
 } from "../../public/app/shared/drop.js";
 
-export { PUBLIC_DROP_COLUMNS, toPublicDrop, feeTierFor };
+export { PUBLIC_DROP_COLUMNS, toPublicDrop };
 
 const ID_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
 

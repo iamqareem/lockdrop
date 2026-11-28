@@ -24,7 +24,7 @@ export const lockState = {
   verifying: false,
   unlockMode: "paid_pure",
   tokenAddress: "0x0000000000000000000000000000000000000000",
-  tokenSymbol: "POL",
+  tokenSymbol: "GRAM",
   tokenDecimals: 18,
   price: "5",
   sellerWallet: "",
