@@ -290,6 +290,47 @@
           "driveId": "1b0VVb8o1t63ATAHMMBhj8jnsMkQzlBvY"
         }
       ]
+    },
+    {
+      "id": "1HHa-ijXzFIby6u5TDrEzn0e2jrYTikds",
+      "slug": "linux-from-scratch",
+      "title": "Linux From Scratch",
+      "track": "linux-engineer",
+      "summary": "The Linux From Scratch path, from the LockDrop Knowledge Base.",
+      "stages": [
+        {
+          "index": 1,
+          "name": "Linux From Scratch 12.2",
+          "from": 1,
+          "to": 2
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "indexContext": "id:lfs-12-2-01",
+          "id": "lfs-12-2-01",
+          "slug": "lfs-12-2-01-intro-host-prep-toolchain-condensed",
+          "title": "Linux From Scratch 12.2 — Introduction, Host Prep & Temporary Toolchain",
+          "summary": "A streamlined, intuitive guide for both newcomers and experienced Linux engineers covering the LFS 12.2 build architecture, host system prerequisites (`version-check.sh`), partitioning and `$LFS` environment isolation, package/patch verification, bui",
+          "source": "Linux From Scratch 12.2 (Chapters 1–7)",
+          "track": "linux-engineer",
+          "viewUrl": "https://docs.google.com/document/d/1AqEQLciHR4u1pLUqUkJht92xXMgyQieF/edit?usp=drivesdk&ouid=110610665826745549694&rtpof=true&sd=true",
+          "driveId": "1AqEQLciHR4u1pLUqUkJht92xXMgyQieF"
+        },
+        {
+          "n": 2,
+          "indexContext": "id:lfs-12-2-02",
+          "id": "lfs-12-2-02",
+          "slug": "lfs-12-2-02",
+          "title": "Linux From Scratch 12.2 — Module 02 (Chapters 8–11 & Appendices)",
+          "summary": "Building the Final System, System Configuration, Bootability, Finalization, and Reference Appendices (Chapters 8–11 & Appendices A–F).",
+          "source": "",
+          "track": "linux-engineer",
+          "viewUrl": "https://docs.google.com/document/d/1e9naQevqWIXra_L2DikjYXbaq35vhaJd/edit?usp=drivesdk&ouid=110610665826745549694&rtpof=true&sd=true",
+          "driveId": "1e9naQevqWIXra_L2DikjYXbaq35vhaJd"
+        }
+      ]
     }
   ]
 }

@@ -61,10 +61,20 @@ export async function verifyTonPayment(env, { dropId, token, amount, fetchImpl }
   try {
     let res = await doFetch(url, { headers: { accept: "application/json", ...authHeaders } });
     // A stale/invalid key must not break verification: retry anonymously.
+    let keyRejected = false;
     if (res.status === 401 && Object.keys(authHeaders).length) {
+      keyRejected = true;
       res = await doFetch(url, { headers: { accept: "application/json" } });
     }
-    if (!res.ok) return { ok: false, reason: `TON lookup failed (${res.status}).` };
+    if (!res.ok) {
+      return {
+        ok: false,
+        reason:
+          keyRejected && res.status === 429
+            ? "TON API key was rejected and anonymous lookup is rate-limited."
+            : `TON lookup failed (${res.status}).`
+      };
+    }
     payload = await res.json();
   } catch {
     return { ok: false, reason: "TON lookup unavailable. Try again shortly." };

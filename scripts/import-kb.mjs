@@ -20,12 +20,17 @@ const ROADMAPS_PARENT = "11CxwnFRCy_D6kCvnHlU_R9-usIbxf350";
 const MASTER_INDEX = "1Scs_CWWphjaWg3AikoXBLCqJpFqOsaumRHdLRoUMLcM";
 const OUT = join(root, "public", "data", "roadmaps.json");
 const SUMMARIES = join(root, "scripts", "kb-summaries.json");
+const STAGES = join(root, "scripts", "kb-stages.json");
 
 const target = process.argv[2] || "Linux Essentials";
 
 /** Curated, benefit-led summaries beat the generic overview line. */
 const overrides = existsSync(SUMMARIES)
   ? JSON.parse(readFileSync(SUMMARIES, "utf8"))
+  : {};
+/** Some tracks are not named in the Master Index; let them name themselves. */
+const stageOverrides = existsSync(STAGES)
+  ? JSON.parse(readFileSync(STAGES, "utf8"))
   : {};
 
 function sleepSync(ms) {
@@ -105,6 +110,10 @@ function overview(text) {
     if (m) return m[2].trim().replace(/\*/g, "").slice(0, 250);
   }
   for (const line of lines) {
+    const scoped = line.match(/^\*\*🎯 Scope:\*\*\s*(.+)$/);
+    if (scoped) return scoped[1].trim().replace(/\*/g, "").slice(0, 250);
+  }
+  for (const line of lines) {
     if (line.startsWith("> ") && !line.startsWith("> **")) return line.slice(2).trim().slice(0, 250);
   }
   return "";
@@ -180,7 +189,7 @@ const steps = files.map((file, position) => {
     n,
     indexContext,
     id: String(fm.id ?? ""),
-    slug: String(fm.slug ?? ""),
+    slug: String(fm.slug ?? fm.id ?? file.name.replace(/\.md$/, "")),
     title: pickTitle(fm, markdown, file.name, fm.source),
     summary: overrides[String(fm.slug ?? "")] || String(fm.summary ?? "") || overview(markdown),
     source: String(fm.source ?? ""),
@@ -190,16 +199,28 @@ const steps = files.map((file, position) => {
   };
 }).sort((a, b) => a.n - b.n);
 
-const track = steps[0]?.track ?? "";
-const stage = stageFromIndex(indexText, track, steps[0]?.source ?? "");
+const roadmapSlug = target.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+// Drive folders sometimes hold a duplicate of the same lesson ("… (1).md").
+// Keep one row per slug so a path never shows the same step twice.
+const unique = [];
+const seen = new Set();
+for (const step of steps) {
+  if (seen.has(step.slug)) continue;
+  seen.add(step.slug);
+  unique.push(step);
+}
+const ordered = unique.length ? unique : steps;
+
+const track = ordered[0]?.track ?? "";
+const stage = stageOverrides[roadmapSlug] || stageFromIndex(indexText, track, ordered[0]?.source ?? "");
 const roadmap = {
   id: String(folder.id),
-  slug: target.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+  slug: roadmapSlug,
   title: target,
   track,
   summary: `The ${target} path, from the LockDrop Knowledge Base.`,
-  stages: [{ index: 1, name: stage, from: 1, to: steps.length }],
-  steps,
+  stages: [{ index: 1, name: stage, from: 1, to: ordered.length }],
+  steps: ordered,
 };
 
 /*
@@ -212,8 +233,8 @@ const all = [...others, roadmap].sort((a, b) => a.slug.localeCompare(b.slug));
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify({ roadmaps: all }, null, 2));
 console.log(`wrote ${OUT}`);
-console.log(`${steps.length} steps, order ${steps.map((s) => s.n).join(",")}`);
-console.log("SEED_JSON=" + JSON.stringify(steps.map((s) => ({
+console.log(`${ordered.length} steps, order ${ordered.map((s) => s.n).join(",")}`);
+console.log("SEED_JSON=" + JSON.stringify(ordered.map((s) => ({
   stepSlug: s.slug,
   title: s.title,
   url: s.viewUrl,
