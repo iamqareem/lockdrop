@@ -54,14 +54,16 @@ export async function verifyTonPayment(env, { dropId, token, amount, fetchImpl }
 
   const doFetch = fetchImpl || fetch;
   const url = `${TONAPI}/accounts/${encodeURIComponent(wallet)}/events?limit=30`;
+  const authHeaders = env.TONAPI_TOKEN
+    ? { authorization: `Bearer ${env.TONAPI_TOKEN}` }
+    : {};
   let payload;
   try {
-    const res = await doFetch(url, {
-      headers: {
-        accept: "application/json",
-        ...(env.TONAPI_TOKEN ? { authorization: `Bearer ${env.TONAPI_TOKEN}` } : {}),
-      },
-    });
+    let res = await doFetch(url, { headers: { accept: "application/json", ...authHeaders } });
+    // A stale/invalid key must not break verification: retry anonymously.
+    if (res.status === 401 && Object.keys(authHeaders).length) {
+      res = await doFetch(url, { headers: { accept: "application/json" } });
+    }
     if (!res.ok) return { ok: false, reason: `TON lookup failed (${res.status}).` };
     payload = await res.json();
   } catch {
