@@ -163,7 +163,7 @@ function toolbarHtml() {
         id="categoryBtn" aria-haspopup="dialog"
         aria-label="${active ? `Category: ${escapeHtml(active.label)}` : "Choose a category"}"
         aria-expanded="${feedState.feedCategoryModalOpen}">
-        ${icon("chevronDown", "", 14)}
+        ${icon("menu", "", 16)}
       </button>
       ${modeHtml()}
       <a href="#/lock" class="btn btn-secondary feed-tool-cta">Lock a link</a>
@@ -181,42 +181,34 @@ function categoryModalHtml() {
   const counts = feedState.categoryCounts ?? {};
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
 
-  const option = (id, label, hint) => {
+  const option = (id, label) => {
     const active = feedState.feedCategory === id;
+    const count = id ? (counts[id] ?? 0) : total;
     return `
-      <button type="button" class="category-option ${active ? "is-active" : ""}" data-feed-category="${escapeHtml(id)}">
+      <button type="button" class="category-option${active ? " is-active" : ""}"
+        data-feed-category="${escapeHtml(id)}" aria-pressed="${active}"
+        aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">
         <span class="category-option-icon">
-          ${brandMark(id || "all", "brand-mark", 18)}
+          ${brandMark(id || "all", "brand-mark", 22)}
         </span>
-        <span class="category-option-text">
-          <span class="category-option-name">${escapeHtml(label)}</span>
-          <span class="category-option-hint">${escapeHtml(hint)}</span>
-        </span>
-        <span class="category-option-right">
-          <span class="category-count" data-count-for="${escapeHtml(id)}">${
-            id ? (counts[id] ?? 0) : total
-          }</span>
-          ${active ? `<span class="category-check" aria-hidden="true">${icon("check", "", 14)}</span>` : ""}
-        </span>
+        <span class="category-count" data-count-for="${escapeHtml(id)}">${count}</span>
+        ${active ? `<span class="category-check" aria-hidden="true">${icon("check", "", 12)}</span>` : ""}
       </button>`;
   };
 
   return `
     <div class="modal-backdrop modal-backdrop--sheet" id="feedCategoryBackdrop">
-      <div class="modal modal--sheet" role="dialog" aria-modal="true" aria-labelledby="feedCategoryTitle">
+      <div class="modal modal--sheet modal--compact" role="dialog" aria-modal="true" aria-labelledby="feedCategoryTitle">
         <div class="sheet-handle" aria-hidden="true"></div>
         <div class="modal-head">
-          <div>
-            <h2 class="modal-title" id="feedCategoryTitle">Category</h2>
-            <p class="modal-subtitle">Filter drops by where they live</p>
-          </div>
+          <h2 class="modal-title" id="feedCategoryTitle">Category</h2>
           <button id="closeFeedCategory" type="button" class="icon-btn" aria-label="Close">
             ${icon("close", "", 14)}
           </button>
         </div>
         <div class="category-list">
-          ${option("", "Everything", "All locked drops")}
-          ${CATEGORIES.map((cat) => option(cat.id, cat.label, cat.hint)).join("")}
+          ${option("", "Everything")}
+          ${CATEGORIES.map((cat) => option(cat.id, cat.label)).join("")}
         </div>
       </div>
     </div>`;

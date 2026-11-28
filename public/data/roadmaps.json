@@ -68,7 +68,7 @@
           "indexContext": "id:beej-network-05",
           "id": "beej-network-05",
           "slug": "beej-network-05-packet-tracer-select-dns-nat-security-chat",
-          "title": "Beej's Guide to Network Programming — Install the software.",
+          "title": "Packet Tracer Labs, `select()`, DNS, NAT, Security & Multiuser Chat",
           "summary": "Packet Tracer switch and router labs, select() I/O multiplexing, DNS hierarchy and dig project, NAT and DHCP, port scanning and firewalls, input security, multiuser chat project, and bitwise/threading/JSON appendices.",
           "source": "Beej's Guide to Network Programming",
           "track": "networking-dns",

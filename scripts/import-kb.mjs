@@ -115,14 +115,19 @@ function overview(text) {
  * reliable human title in those roads, so prefer it when the front-matter
  * one looks broken.
  */
-function pickTitle(fm, markdown, fileName) {
+function pickTitle(fm, markdown, fileName, source) {
   const h1 = markdown.match(/^#\s+(.+)$/m)?.[1]?.trim() ?? "";
   const fromHeading = h1
     .replace(/^[^\x00-\x7F]+\s*/, "")
     .replace(/^Module\s*\d+\s*:\s*/i, "")
     .trim();
   const fmTitle = String(fm.title ?? "");
-  const broken = !fmTitle || fmTitle.endsWith("…") || fmTitle.length > 90;
+  const fromSource = String(source ?? "");
+  const broken =
+    !fmTitle ||
+    fmTitle.endsWith("…") ||
+    fmTitle.length > 90 ||
+    (fromSource && fmTitle.startsWith(fromSource) && fmTitle.includes("—"));
   return broken && fromHeading ? fromHeading : fmTitle || fromHeading || fileName.replace(/\.md$/, "");
 }
 
@@ -176,7 +181,7 @@ const steps = files.map((file, position) => {
     indexContext,
     id: String(fm.id ?? ""),
     slug: String(fm.slug ?? ""),
-    title: pickTitle(fm, markdown, file.name),
+    title: pickTitle(fm, markdown, file.name, fm.source),
     summary: overrides[String(fm.slug ?? "")] || String(fm.summary ?? "") || overview(markdown),
     source: String(fm.source ?? ""),
     track: String(fm.track ?? ""),
