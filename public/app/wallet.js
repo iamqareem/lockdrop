@@ -21,6 +21,15 @@ export const TON_TOKENS = Object.freeze({
   USDC: { symbol: "USDC", decimals: 6, price: "8" },
 });
 
+/** Errors from the wallet/SKD have a stable code for the UI to react to. */
+export class WalletError extends Error {
+  constructor(message, code) {
+    super(message);
+    this.name = "WalletError";
+    this.code = code;
+  }
+}
+
 const TON_SDK_URL = "https://unpkg.com/@tonconnect/ui@5.0.4/dist/tonconnect-ui.min.js";
 const TON_CORE_URL = "https://esm.sh/@ton/core@0.60.2";
 const TONAPI = "https://tonapi.io/v2";
@@ -52,7 +61,6 @@ export function initTon() {
     const { TonConnectUI } = window.TON_CONNECT_UI;
     tonUI = new TonConnectUI({
       manifestUrl: `${window.location.origin}/tonconnect-manifest.json`,
-      buttonRootId: "ton-connect-button",
     });
     return tonUI;
   })().catch((err) => {
