@@ -54,17 +54,22 @@ export async function verifyTonPayment(env, { dropId, token, amount, fetchImpl }
 
   const doFetch = fetchImpl || fetch;
   const url = `${TONAPI}/accounts/${encodeURIComponent(wallet)}/events?limit=30`;
+  const tonHeaders = {
+    accept: "application/json",
+    referer: "https://drops.ugaplex.com/",
+    origin: "https://drops.ugaplex.com",
+  };
   const authHeaders = env.TONAPI_TOKEN
     ? { authorization: `Bearer ${env.TONAPI_TOKEN}` }
     : {};
   let payload;
   try {
-    let res = await doFetch(url, { headers: { accept: "application/json", ...authHeaders } });
+    let res = await doFetch(url, { headers: { ...tonHeaders, ...authHeaders } });
     // A stale/invalid key must not break verification: retry anonymously.
     let keyRejected = false;
     if (res.status === 401 && Object.keys(authHeaders).length) {
       keyRejected = true;
-      res = await doFetch(url, { headers: { accept: "application/json" } });
+      res = await doFetch(url, { headers: tonHeaders });
     }
     if (!res.ok) {
       return {
