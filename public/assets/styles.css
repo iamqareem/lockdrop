@@ -2360,3 +2360,146 @@ pre.code {
     padding: 16px 18px 18px;
   }
 }
+
+/* ------------------------------------------------------------ feed sections
+ * Monochrome, token-driven, no external assets. The hero uses a faint CSS
+ * grid instead of a 3D dependency; the rail is desktop-only, the menu tab
+ * and compact sheet own the same control below 768px.
+ */
+.feed-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  padding: 28px;
+  margin-bottom: 20px;
+}
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--text) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--text) 5%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%);
+  mask-image: linear-gradient(to bottom, #000, transparent 85%);
+}
+.feed-hero > :not(.hero-grid) {
+  position: relative;
+}
+.hero-eyebrow {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+.hero-title {
+  margin: 12px 0 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: var(--lh-tight);
+}
+.hero-copy {
+  max-width: 48ch;
+  margin: 10px 0 0;
+  font-size: var(--fs-base);
+  line-height: var(--lh-body);
+  color: var(--text-muted);
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.category-rail {
+  display: none;
+}
+@media (min-width: 768px) {
+  .category-rail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    margin-bottom: 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+}
+.category-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.category-chip:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.category-chip.is-active {
+  color: var(--text);
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+}
+.chip-count {
+  font-size: 9px;
+  color: var(--text-subtle);
+}
+
+.feed-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.feed-cta-copy {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text);
+}
+.feed-cta-sub {
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+@media (max-width: 767px) {
+  .feed-hero {
+    padding: 20px;
+  }
+  .hero-title {
+    font-size: var(--fs-xl);
+  }
+  .feed-cta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

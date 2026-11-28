@@ -127,6 +127,68 @@ function cardHtml(drop) {
 }
 
 /**
+ * The landing band. CSS-only: hairlines and a faint grid do the work, so it
+ * inherits both themes from the design tokens and needs no dependency.
+ */
+function heroHtml() {
+  const hasPaths = roadmaps().length > 0;
+  return `
+    <section class="feed-hero" aria-labelledby="heroTitle">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <p class="hero-eyebrow">Peer-to-peer escrow · Polygon PoS</p>
+      <h1 class="hero-title" id="heroTitle">Knowledge, sealed and shared.</h1>
+      <p class="hero-copy">
+        Lock a file or link, let it be verified, and release it when the terms
+        are met — no gatekeeper, no guesswork.
+      </p>
+      <div class="hero-actions">
+        <a href="#/lock" class="btn btn-primary">Lock a link</a>
+        ${
+          hasPaths
+            ? `<button type="button" class="btn btn-ghost" id="heroPathBtn">Explore a path</button>`
+            : ""
+        }
+      </div>
+    </section>`;
+}
+
+/** Desktop-only category strip; below 768px the menu tab owns this. */
+function categoryRailHtml() {
+  const counts = feedState.categoryCounts ?? {};
+  const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+  const chip = (id, label) => {
+    const active = feedState.feedCategory === id;
+    const count = id ? (counts[id] ?? 0) : total;
+    return `<button type="button" class="category-chip${active ? " is-active" : ""}"
+      data-feed-category="${escapeHtml(id)}" aria-pressed="${active}">
+      ${brandMark(id || "all", "brand-mark", 15)}
+      <span>${escapeHtml(label)}</span>
+      <span class="chip-count">${count}</span>
+    </button>`;
+  };
+  return `
+    <nav class="category-rail" aria-label="Filter drops by category">
+      ${chip("", "Everything")}
+      ${CATEGORIES.map((cat) => chip(cat.id, cat.label)).join("")}
+    </nav>`;
+}
+
+/** A quiet contact band; the destination is owned by the CTA link itself. */
+function ctaHtml() {
+  return `
+    <section class="feed-cta" aria-label="Contact">
+      <div>
+        <p class="feed-cta-copy">Building a learning path, or have something worth sharing?</p>
+        <p class="feed-cta-sub">Talk to us on Telegram.</p>
+      </div>
+      <a class="btn btn-secondary" href="https://t.me/iamqareem"
+        target="_blank" rel="noopener noreferrer">
+        Contact ${icon("external", "", 13)}
+      </a>
+    </section>`;
+}
+
+/**
  * The toolbar. One control for browsing, one for adding — and nothing else.
  *
  * The theme and the wallet live in the top nav panel from tablet upwards,
@@ -300,14 +362,21 @@ function paintComposer() {
 }
 
 function paintToolbar() {
+  const activeId = feedState.feedCategory;
+  const active = CATEGORIES.find((c) => c.id === activeId);
   const btn = document.getElementById("categoryBtn");
-  if (!btn) return;
-  const active = CATEGORIES.find((c) => c.id === feedState.feedCategory);
-  btn.classList.toggle("is-active", Boolean(active));
-  btn.setAttribute(
-    "aria-label",
-    active ? `Category: ${active.label}` : "Choose a category"
-  );
+  if (btn) {
+    btn.classList.toggle("is-active", Boolean(active));
+    btn.setAttribute(
+      "aria-label",
+      active ? `Category: ${active.label}` : "Choose a category"
+    );
+  }
+  document.querySelectorAll(".category-rail [data-feed-category]").forEach((chip) => {
+    const on = (chip.getAttribute("data-feed-category") || "") === activeId;
+    chip.classList.toggle("is-active", on);
+    chip.setAttribute("aria-pressed", String(on));
+  });
 }
 
 function paintModal() {
@@ -336,6 +405,9 @@ async function loadFeed() {
 
   const term = searchState.searchQuery;
   const searching = Boolean(term.trim());
+  // A learning path spans every category — a chip filter must not hide its
+  // steps. The path rail reads from this same list.
+  const category = feedState.mode === "path" ? "" : feedState.feedCategory;
   feedState.feedBusy = true;
   // The skeleton is only for the very first paint. Afterwards the old cards
   // stay on screen, dimmed, until the new ones arrive.
@@ -347,14 +419,14 @@ async function loadFeed() {
     let drops;
     if (searching) {
       drops = await runSearch(term, {
-        category: feedState.feedCategory,
+        category,
         limit: 40,
         signal: controller.signal,
       });
     } else {
       const data = await listDrops({
         limit: 40,
-        category: feedState.feedCategory,
+        category,
         signal: controller.signal,
       });
       drops = data.drops ?? [];
@@ -433,20 +505,30 @@ function closeCategoryModal() {
   document.getElementById("categoryBtn")?.focus();
 }
 
+function chooseCategory(id) {
+  feedState.feedCategory = id || "";
+  feedState.feedCategoryModalOpen = false;
+  paintModal();
+  paintToolbar();
+  void loadFeed();
+}
+
+function wireRail() {
+  document.querySelectorAll(".category-rail [data-feed-category]").forEach((btn) => {
+    btn.addEventListener("click", () => chooseCategory(btn.getAttribute("data-feed-category")));
+  });
+}
+
 function wireModal() {
   document.getElementById("closeFeedCategory")?.addEventListener("click", closeCategoryModal);
   document.getElementById("feedCategoryBackdrop")?.addEventListener("click", (e) => {
     if (e.target.id !== "feedCategoryBackdrop") return;
     closeCategoryModal();
   });
-  document.querySelectorAll("[data-feed-category]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      feedState.feedCategory = btn.getAttribute("data-feed-category") || "";
-      feedState.feedCategoryModalOpen = false;
-      paintModal();
-      paintToolbar();
-      loadFeed();
-    });
+  // Scoped to the sheet: paintModal() re-runs this, and the desktop rail must
+  // never collect a second listener on every repaint.
+  document.querySelectorAll("#feedModalSlot [data-feed-category]").forEach((btn) => {
+    btn.addEventListener("click", () => chooseCategory(btn.getAttribute("data-feed-category")));
   });
 }
 
@@ -475,6 +557,13 @@ function wireFeed() {
   document.getElementById("roadmapSelect")?.addEventListener("change", (e) => {
     selectRoadmap(e.target.value);
   });
+
+  document.getElementById("heroPathBtn")?.addEventListener("click", () => {
+    feedState.mode = "path";
+    render();
+  });
+
+  wireRail();
 
   document.getElementById("categoryBtn")?.addEventListener("click", () => {
     feedState.feedCategoryModalOpen = true;
@@ -520,8 +609,11 @@ function wireFeed() {
 
 function feedBodyHtml() {
   return `
+    ${heroHtml()}
     ${toolbarHtml()}
+    ${categoryRailHtml()}
     <div id="feedSlot" class="feed-slot">${listHtml()}</div>
+    ${ctaHtml()}
     <div class="composer-dock">${composerHtml()}</div>
     <div id="feedModalSlot">${categoryModalHtml()}</div>`;
 }
