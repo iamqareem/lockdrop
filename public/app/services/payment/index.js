@@ -39,7 +39,10 @@ function detailHtml(drop) {
 
   return `
     <div class="narrow stack">
-      <a href="#/" class="crumb">← Back to the feed</a>
+      <a href="#/" class="back-link" aria-label="Back to the feed">
+        <span class="back-link-icon">${icon("back", "", 14)}</span>
+        <span>Back to feed</span>
+      </a>
 
       <div class="panel panel-lg stack">
         <div>

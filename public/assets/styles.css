@@ -1632,13 +1632,47 @@ pre.code {
   text-decoration: underline;
 }
 
-.crumb {
-  font-size: 12px;
+/* A quiet pill-and-label back control, consistent with the toolbar chips. */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
 }
-
-.crumb:hover {
+.back-link-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  transition: color 0.15s ease, border-color 0.15s ease,
+    background 0.15s ease, transform 0.15s ease;
+}
+.back-link:hover {
   color: var(--text);
+}
+.back-link:hover .back-link-icon {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  transform: translateX(-2px);
+}
+.back-link:focus-visible {
+  outline: none;
+}
+.back-link:focus-visible .back-link-icon {
+  border-color: var(--accent-ink);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .urlbox {
