@@ -19,7 +19,7 @@ const FALLBACK = {
   tonPrices: { GRAM: "5", USDT: "8", USDC: "8" },
   gramPrices: ["3", "5"],
   tonTokens: ["GRAM", "USDT", "USDC"],
-  ads: { adsgramBlockId: "", monetagLink: "" },
+  ads: { adsgramBlockId: "", monetagLink: "", monetagZoneId: "" },
   adminConfigured: false,
   features: { ai: false, openrouter: false },
 };

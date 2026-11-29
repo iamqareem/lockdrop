@@ -22,7 +22,15 @@ import {
   copyText,
 } from "../../util.js";
 import { sendTonPayment, TON_TOKENS } from "../../wallet.js";
-import { hasAdsgram, hasMonetag, isTelegramContext, monetagLink, runAdsgramReward } from "../../ads.js";
+import {
+  hasAdsgram,
+  hasMonetag,
+  hasMonetagReward,
+  runMonetagReward,
+  isTelegramContext,
+  monetagLink,
+  runAdsgramReward,
+} from "../../ads.js";
 import { paymentState } from "./state.js";
 
 function detailHtml(drop) {
@@ -106,7 +114,7 @@ function detailHtml(drop) {
                   isFree ? "btn-primary" : "btn-secondary"
                 } btn-block">
                    ${
-                     hasAdsgram() && isTelegramContext()
+                     hasMonetagReward() || (hasAdsgram() && isTelegramContext())
                        ? "Watch a rewarded ad to unlock free"
                        : isFree && !hasMonetag()
                          ? "Unlock the link"
@@ -250,31 +258,27 @@ async function renderDropView(dropId) {
     btn.disabled = true;
 
     try {
-      if (hasAdsgram() && isTelegramContext()) {
-        statusEl.textContent = "Waiting for the rewarded ad…";
-        statusEl.classList.remove("hidden");
-        const reward = await runAdsgramReward();
-        if (!reward.completed) {
-          throw new Error("Finish the rewarded ad to unlock the link.");
-        }
-        statusEl.classList.add("hidden");
-        // Still ask the server for a task so the release is server-controlled.
-        const task = await api.unlock({ dropId: drop.id, method: "ad" });
-        await waitFor(task.waitSeconds ?? 5);
-        await releaseByTask(task.taskId);
-        return;
-      }
-
-      const link = monetagLink();
-      if (link) {
-        window.open(link, "_blank", "noopener");
-      }
-
-      statusEl.textContent = "Complete the sponsored task, then continue.";
+      // Ask the server first: the task id is both the ad's ymid and the
+      // reference the release is gated on.
+      const task = await api.unlock({ dropId: drop.id, method: "ad" });
       statusEl.classList.remove("hidden");
 
-      const task = await api.unlock({ dropId: drop.id, method: "ad" });
-      await waitFor(task.waitSeconds ?? 5);
+      if (hasMonetagReward()) {
+        statusEl.textContent = "Watch the rewarded ad to unlock…";
+        const reward = await runMonetagReward({ ymid: task.taskId });
+        if (!reward.completed) throw new Error("Watch the full ad to unlock the link.");
+      } else if (hasAdsgram() && isTelegramContext()) {
+        statusEl.textContent = "Waiting for the rewarded ad…";
+        const reward = await runAdsgramReward();
+        if (!reward.completed) throw new Error("Finish the rewarded ad to unlock the link.");
+      } else {
+        const link = monetagLink();
+        if (link) window.open(link, "_blank", "noopener");
+        statusEl.textContent = "Complete the sponsored task, then continue.";
+      }
+
+      await waitFor(task.waitSeconds ?? 8);
+      statusEl.classList.add("hidden");
       await releaseByTask(task.taskId);
     } catch (err) {
       showError(err instanceof Error ? err.message : "The sponsored task failed.");

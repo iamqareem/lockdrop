@@ -4,6 +4,7 @@ import { TON_ALLOWED_TOKENS } from "../_lib/ton.js";
 const onRequestGet = async ({ env }) => {
   const adsgramBlockId = (env.ADSGRAM_BLOCK_ID || "").trim();
   const monetagLink = (env.MONETAG_DIRECT_LINK || "").trim();
+  const monetagZoneId = (env.MONETAG_ZONE_ID || "").trim();
   return json({
     categories: CATEGORY_RULES.map((rule) => ({
       id: rule.id,
@@ -25,7 +26,8 @@ const onRequestGet = async ({ env }) => {
     tonTokens: Object.keys(TON_ALLOWED_TOKENS),
     ads: {
       adsgramBlockId,
-      monetagLink
+      monetagLink,
+      monetagZoneId
     },
     adminConfigured: Boolean((env.ADMIN_TOKEN || "").trim()),
     features: {

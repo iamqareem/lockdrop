@@ -159,6 +159,7 @@ Secrets (set with `wrangler pages secret put <NAME>`):
 | `TONAPI_TOKEN` | optional TonAPI key |
 | `ADSGRAM_BLOCK_ID` | rewarded-video block (Telegram) |
 | `MONETAG_DIRECT_LINK` | sponsored-task link on the web |
+| `MONETAG_ZONE_ID` | Monetag main rewarded zone (enables rewarded ads) |
 
 `public/turso.json` carries only a read-only token scoped to `drops:data_read`.
 There is deliberately no write token in the browser.

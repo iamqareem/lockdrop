@@ -49,6 +49,8 @@ AI_DAILY_BUDGET = "8000"
 ADSGRAM_BLOCK_ID = ""
 # Monetag smartlink for sponsored-task unlocks on the web. Empty until set.
 MONETAG_DIRECT_LINK = ""
+# Monetag rewarded zone (main zone id) for rewarded-video unlocks.
+MONETAG_ZONE_ID = ""
 
 # Secrets — set with `wrangler pages secret put <NAME>`:
 #   TURSO_DATABASE_URL     libsql://lockdrop-xxxx.turso.io
@@ -59,4 +61,5 @@ MONETAG_DIRECT_LINK = ""
 #   TONAPI_TOKEN           optional TonAPI key for higher verification rate limits
 #   ADSGRAM_BLOCK_ID       Adsgram rewarded-video block (Telegram)
 #   MONETAG_DIRECT_LINK    Monetag smartlink for web sponsored tasks
+#   MONETAG_ZONE_ID        Monetag main rewarded zone id (enables rewarded ads)
 #   OPENROUTER_API_KEY     optional fallback judge
