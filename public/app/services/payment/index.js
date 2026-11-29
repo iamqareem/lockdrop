@@ -80,7 +80,7 @@ function detailHtml(drop) {
           drop.isAdminAd
             ? `<div class="alert">
                  <strong>Platform sponsored</strong> — this drop is published by the
-                 LockDrop team and is free to unlock.
+                 Fossgram team and is free to unlock.
                </div>`
             : ""
         }

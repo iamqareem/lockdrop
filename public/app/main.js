@@ -38,7 +38,7 @@ export async function boot() {
      * but most of its methods only work inside a Telegram client. Calling
      * one outside the client throws `WebAppMethodUnsupported` — notably
      * requestFullscreen — which would otherwise reject boot() and swap the
-     * whole app for "LockDrop could not start". Keep every call guarded.
+     * whole app for "Fossgram could not start". Keep every call guarded.
      */
     try {
       tg.ready();
@@ -104,7 +104,7 @@ function showFatal(message) {
   if (!target) return;
   target.innerHTML = `
     <div class="boot" style="max-width:32rem;padding:24px;text-align:center">
-      <p style="font-weight:500;color:var(--text)">LockDrop could not start</p>
+      <p style="font-weight:500;color:var(--text)">Fossgram could not start</p>
       <p style="margin-top:8px;line-height:1.6">${escapeHtml(message)}</p>
     </div>`;
 }

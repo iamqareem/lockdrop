@@ -1,6 +1,6 @@
 {
-  "name": "LockDrop",
-  "short_name": "LockDrop",
+  "name": "Fossgram",
+  "short_name": "Fossgram",
   "description": "Open-source knowledge distribution — share file and link access, paid or free with an 8-second ad.",
   "categories": ["education", "productivity", "utilities"],
   "start_url": "/",

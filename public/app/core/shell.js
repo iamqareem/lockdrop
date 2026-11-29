@@ -63,7 +63,7 @@ function topbarHtml(activeView) {
       <div class="topbar-inner">
         <a href="#/" class="brand">
           <span class="brand-mark">${icon("lock", "", 15)}</span>
-          <span>LockDrop</span>
+          <span>Fossgram</span>
         </a>
         <nav class="topnav">
           ${navItems()

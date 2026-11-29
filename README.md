@@ -1,4 +1,4 @@
-# LockDrop
+# Fossgram
 
 Peer-to-peer escrow for sharing file and link access, paid or free, built on
 TON. Vanilla JavaScript throughout — no bundler, no transpiler.
