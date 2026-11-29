@@ -6,6 +6,26 @@
  * wallet session, the theme, and which config endpoints have answered.
  */
 
+/**
+ * Storage can be unavailable or throw in embedded WebViews (notably Telegram
+ * Desktop). A failed read must never stop the module graph from evaluating.
+ */
+export function storageGet(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function storageSet(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* storage is a preference, not a requirement */
+  }
+}
+
 export const state = {
   walletAddress: "",
   connecting: false,
@@ -13,7 +33,7 @@ export const state = {
   /** The connected wallet, offered as the default payout address. */
   sellerWallet: "",
 
-  isDarkMode: localStorage.getItem("lockdrop_dark_mode") === "true",
+  isDarkMode: storageGet("lockdrop_dark_mode") === "true",
 
   /** True when the direct Turso read path is configured. */
   tursoReady: false,
@@ -37,7 +57,7 @@ export function setState(patch) {
 
 export function setDarkMode(enabled) {
   state.isDarkMode = enabled;
-  localStorage.setItem("lockdrop_dark_mode", String(enabled));
+  storageSet("lockdrop_dark_mode", String(enabled));
   document.documentElement.classList.toggle("dark", enabled);
   document.documentElement.classList.toggle("light", !enabled);
   notify();

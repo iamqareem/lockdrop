@@ -9,9 +9,18 @@
  */
 const STORAGE_KEY = "lockdrop_admin_token";
 
+/** sessionStorage is unavailable in some embedded WebViews. */
+function readToken() {
+  try {
+    return sessionStorage.getItem(STORAGE_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
 export const adminState = {
   /** The token, kept in sessionStorage so a refresh does not log you out. */
-  token: sessionStorage.getItem(STORAGE_KEY) || "",
+  token: readToken(),
   /** True once the token has been accepted by the server this session. */
   unlocked: false,
   /** The admin service's own list of drops, independent of the feed's. */
@@ -21,6 +30,10 @@ export const adminState = {
 export function setAdminToken(token) {
   adminState.token = token;
   adminState.unlocked = Boolean(token);
-  if (token) sessionStorage.setItem(STORAGE_KEY, token);
-  else sessionStorage.removeItem(STORAGE_KEY);
+  try {
+    if (token) sessionStorage.setItem(STORAGE_KEY, token);
+    else sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* the admin token is session-only; losing persistence is acceptable */
+  }
 }

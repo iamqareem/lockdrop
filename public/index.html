@@ -75,6 +75,33 @@
     <div id="root">
       <div class="boot">Loading LockDrop…</div>
     </div>
+    <!--
+      Module-loading errors happen before app/main.js installs its handler.
+      Show them here if the boot placeholder is still on screen, so an
+      embedded WebView never sits forever on "Loading LockDrop…".
+    -->
+    <script>
+      (function () {
+        function earlyFail(message) {
+          var root = document.getElementById("root");
+          if (!root || !root.querySelector(".boot")) return;
+          var wrap = document.createElement("div");
+          wrap.className = "boot";
+          wrap.style.cssText = "max-width:32rem;padding:24px;text-align:center";
+          var head = document.createElement("p");
+          head.textContent = "LockDrop could not start";
+          var detail = document.createElement("p");
+          detail.textContent = String(message || "Unexpected error.");
+          wrap.appendChild(head);
+          wrap.appendChild(detail);
+          root.replaceChildren(wrap);
+        }
+        window.addEventListener("error", function (e) { earlyFail(e.message); });
+        window.addEventListener("unhandledrejection", function (e) {
+          earlyFail(e.reason && e.reason.message ? e.reason.message : e.reason);
+        });
+      })();
+    </script>
     <script type="module" src="/app/main.js"></script>
   </body>
 </html>
