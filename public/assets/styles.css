@@ -2528,16 +2528,6 @@ pre.code {
   background: var(--surface-2);
   border-color: color-mix(in srgb, var(--accent-ink) 40%, var(--border-strong));
 }
-.category-chip.is-active::after {
-  content: "";
-  position: absolute;
-  right: 5px;
-  top: 4px;
-  width: 4px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--accent);
-}
 /* Same quiet tile as the modal icons, so the rail does not glare. */
 .category-chip-icon {
   display: grid;
@@ -2566,9 +2556,10 @@ pre.code {
   gap: 16px;
   margin-top: 22px;
   padding: 18px 20px;
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--accent-ink) 26%, var(--border));
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  /* A faint brand shade, not a blue banner. */
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
 }
 .feed-cta-copy {
   margin: 0;
