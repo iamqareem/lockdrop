@@ -185,13 +185,14 @@ const steps = files.map((file, position) => {
   const info = gdrive(["files", "info", file.id]);
   const viewUrl = info.match(/^ViewUrl:\s*(.+)$/m)?.[1]?.trim() ?? "";
   const { n, indexContext } = stepNumber(file, fm, position);
+  const slug = String(fm.slug ?? fm.id ?? file.name.replace(/\.md$/, "")).replace(/-+$/, "");
   return {
     n,
     indexContext,
     id: String(fm.id ?? ""),
-    slug: String(fm.slug ?? fm.id ?? file.name.replace(/\.md$/, "")),
+    slug,
     title: pickTitle(fm, markdown, file.name, fm.source),
-    summary: overrides[String(fm.slug ?? "")] || String(fm.summary ?? "") || overview(markdown),
+    summary: overrides[slug] || String(fm.summary ?? "") || overview(markdown),
     source: String(fm.source ?? ""),
     track: String(fm.track ?? ""),
     viewUrl,

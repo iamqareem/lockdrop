@@ -8,5 +8,8 @@
   "07-hardware-and-storage-condensed": "Read a machine from the board up: CPU, RAM, UEFI, disks, RAID, partitions and the /dev and /sys trees that expose them to Linux.",
   "08-networking-and-security-condensed": "Follow a packet from MAC address to DNS lookup: IPv4 and IPv6, CIDR, routing, resolv.conf and the account model that keeps a system safe.",
   "09-users-groups-and-permissions-condensed": "Create users and groups, decode /etc/passwd and /etc/shadow, and control access with chmod, ownership and special bits — including what only root can do.",
-  "10-special-directories-and-files-condensed": "Understand /tmp, /run and sticky bits, count hard links, and tell a symlink from a real file — the small filesystem details that cause big surprises."
+  "10-special-directories-and-files-condensed": "Understand /tmp, /run and sticky bits, count hard links, and tell a symlink from a real file — the small filesystem details that cause big surprises.",
+  "pragmatic-systemd-01-pragmatic-systemd-pragmatic-systemd-we-are-opensource-com-ta": "Boot architecture without the folklore: how systemd becomes PID 1, how SysV runlevels map to targets, and how to manage units, mounts and startup failures with confidence.",
+  "pragmatic-systemd-02-pragmatic-systemd-the-service-unit-file-may-08-16-01-51-test": "Write service units that actually behave: ordering, oneshot jobs, console output, timers instead of cron, clock sync and the journal — with real examples rather than man-page paraphrase.",
+  "pragmatic-systemd-03-pragmatic-systemd-about-the-systemd-journal-the-daemon-will": "Read the journal like an engineer: structured fields, retention and storage, journalctl filtering and formats, DNS resolution fixes, boot-time profiling and cgroup resource control."
 }

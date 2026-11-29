@@ -331,6 +331,59 @@
           "driveId": "1e9naQevqWIXra_L2DikjYXbaq35vhaJd"
         }
       ]
+    },
+    {
+      "id": "1_L4hHXOlvjL2NfO3naMnp9V-N-dySc4t",
+      "slug": "pragmatic-systemd",
+      "title": "Pragmatic Systemd",
+      "track": "linux-engineer",
+      "summary": "The Pragmatic Systemd path, from the LockDrop Knowledge Base.",
+      "stages": [
+        {
+          "index": 1,
+          "name": "Pragmatic systemd",
+          "from": 1,
+          "to": 3
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "indexContext": "id:pragmatic-systemd-01",
+          "id": "pragmatic-systemd-01",
+          "slug": "pragmatic-systemd-01-pragmatic-systemd-pragmatic-systemd-we-are-opensource-com-ta",
+          "title": "Pragmatic systemd — Part 01 Roadmap",
+          "summary": "Boot architecture without the folklore: how systemd becomes PID 1, how SysV runlevels map to targets, and how to manage units, mounts and startup failures with confidence.",
+          "source": "Pragmatic systemd",
+          "track": "linux-engineer",
+          "viewUrl": "https://docs.google.com/document/d/1oR2cwb4qO8-gfuKBYfcJ1qE7IMaNU3wI/edit?usp=drivesdk&ouid=110610665826745549694&rtpof=true&sd=true",
+          "driveId": "1oR2cwb4qO8-gfuKBYfcJ1qE7IMaNU3wI"
+        },
+        {
+          "n": 2,
+          "indexContext": "id:pragmatic-systemd-02",
+          "id": "pragmatic-systemd-02",
+          "slug": "pragmatic-systemd-02-pragmatic-systemd-the-service-unit-file-may-08-16-01-51-test",
+          "title": "Pragmatic systemd — Part 02 Roadmap",
+          "summary": "Write service units that actually behave: ordering, oneshot jobs, console output, timers instead of cron, clock sync and the journal — with real examples rather than man-page paraphrase.",
+          "source": "Pragmatic systemd",
+          "track": "linux-engineer",
+          "viewUrl": "https://docs.google.com/document/d/1yW-CGgq3PLH8zPCHECN_LUh_ZYObFbI1/edit?usp=drivesdk&ouid=110610665826745549694&rtpof=true&sd=true",
+          "driveId": "1yW-CGgq3PLH8zPCHECN_LUh_ZYObFbI1"
+        },
+        {
+          "n": 3,
+          "indexContext": "id:pragmatic-systemd-03",
+          "id": "pragmatic-systemd-03",
+          "slug": "pragmatic-systemd-03-pragmatic-systemd-about-the-systemd-journal-the-daemon-will",
+          "title": "Pragmatic systemd — Part 03 Roadmap",
+          "summary": "Read the journal like an engineer: structured fields, retention and storage, journalctl filtering and formats, DNS resolution fixes, boot-time profiling and cgroup resource control.",
+          "source": "\"Pragmatic systemd\",",
+          "track": "linux-engineer,",
+          "viewUrl": "https://docs.google.com/document/d/1sHzFVk8Ax6xVzhS9alJbDRiPBaGTbS1f/edit?usp=drivesdk&ouid=110610665826745549694&rtpof=true&sd=true",
+          "driveId": "1sHzFVk8Ax6xVzhS9alJbDRiPBaGTbS1f"
+        }
+      ]
     }
   ]
 }
