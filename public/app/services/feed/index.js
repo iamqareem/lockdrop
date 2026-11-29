@@ -160,7 +160,7 @@ function categoryRailHtml() {
     const count = id ? (counts[id] ?? 0) : total;
     return `<button type="button" class="category-chip${active ? " is-active" : ""}"
       data-feed-category="${escapeHtml(id)}" aria-pressed="${active}">
-      ${brandMark(id || "all", "brand-mark", 15)}
+      <span class="category-chip-icon">${brandMark(id || "all", "brand-mark", 15)}</span>
       <span>${escapeHtml(label)}</span>
       <span class="chip-count">${count}</span>
     </button>`;

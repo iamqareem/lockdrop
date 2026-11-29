@@ -2461,6 +2461,22 @@ pre.code {
   background: var(--surface-2);
   border-color: var(--border-strong);
 }
+/* Same quiet tile as the modal icons, so the rail does not glare. */
+.category-chip-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  flex-shrink: 0;
+}
+.category-chip-icon .brand-mark {
+  width: 15px;
+  height: 15px;
+  background: transparent;
+  color: var(--text);
+}
 .chip-count {
   font-size: 9px;
   color: var(--text-subtle);
