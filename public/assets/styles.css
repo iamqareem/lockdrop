@@ -31,6 +31,8 @@
    */
   --accent: #229ed9;
   --accent-ink: #0b6e9b;
+  --accent-fill: #0b6e9b;
+  --accent-on: #fffdfa;
   --accent-soft: color-mix(in srgb, var(--accent-ink) 12%, transparent);
 
   /*
@@ -112,6 +114,8 @@
   --ok-bg: #1f2c20;
   --accent: #4fb4e8;
   --accent-ink: #8fd5fa;
+  --accent-fill: #4fb4e8;
+  --accent-on: #1f1e1d;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
   --shadow-float: 0 8px 28px rgba(0, 0, 0, 0.5);
@@ -176,6 +180,11 @@ textarea {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+/* Text links inside content carry the brand accent; chrome stays neutral. */
+main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):not(.feed-tool) {
+  color: var(--accent-ink);
 }
 
 .boot {
@@ -561,8 +570,8 @@ a {
 }
 
 .btn-primary {
-  background: var(--inverse);
-  color: var(--inverse-fg);
+  background: var(--accent-fill);
+  color: var(--accent-on);
 }
 
 .btn-primary:hover:not(:disabled) {
