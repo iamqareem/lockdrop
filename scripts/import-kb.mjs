@@ -92,13 +92,15 @@ function frontMatter(text) {
  * some number by a front-matter id suffix, some by filename prefix, some by
  * an explicit order table — so keep the source of the order alongside n.
  */
-function stepNumber(file, fm, position) {
+function stepNumber(file, fm, position, markdown = "") {
   const fromId = String(fm.id ?? "").match(/(\d+)$/);
   if (fromId) return { n: Number(fromId[1]), indexContext: `id:${fm.id}` };
   const fromName = file.name.match(/^(\d{1,3})[\s.-]/);
   if (fromName) return { n: Number(fromName[1]), indexContext: "filename" };
   const fromChapter = file.name.match(/Ch(?:apter)?\.?\s*(\d{1,3})/i);
   if (fromChapter) return { n: Number(fromChapter[1]), indexContext: "chapter-in-filename" };
+  const fromTopic = markdown.match(/Topic\s+(\d{3})/i);
+  if (fromTopic) return { n: Number(fromTopic[1]) - 50, indexContext: "exam-topic" };
   const fromSlug = String(fm.slug ?? "").match(/^(\d{1,3})[\s.-]/);
   if (fromSlug) return { n: Number(fromSlug[1]), indexContext: "slug" };
   return { n: position + 1, indexContext: "listing-order" };
@@ -202,7 +204,7 @@ const steps = downloaded.map(({ file, markdown }, position) => {
   const fm = frontMatter(markdown);
   const info = gdrive(["files", "info", file.id]);
   const viewUrl = info.match(/^ViewUrl:\s*(.+)$/m)?.[1]?.trim() ?? "";
-  const { n, indexContext } = stepNumber(file, fm, position);
+  const { n, indexContext } = stepNumber(file, fm, position, markdown);
   const padded = String(n).padStart(2, "0");
   const id = String(fm.id ?? `${idPrefix}-${padded}`);
   const slug = String(fm.slug ?? id).replace(/-+$/, "");

@@ -805,6 +805,101 @@
       ]
     },
     {
+      "id": "1gzjL6ZyD3-f5Gu4xFcZE2eb-OtaH9vfX",
+      "slug": "lpi-open-source-essentials",
+      "title": "LPI Open Source Essentials",
+      "track": "",
+      "summary": "The LPI Open Source Essentials path, from the LockDrop Knowledge Base.",
+      "stages": [
+        {
+          "index": 1,
+          "name": "LPI Open Source Essentials (050-100)",
+          "from": 1,
+          "to": 6
+        }
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "indexContext": "exam-topic",
+          "id": "lpi-open-source-essentials-01",
+          "slug": "lpi-open-source-essentials-01",
+          "title": "LPIC-5 · 050-100 — Software Fundamentals & Open Source Study Guide",
+          "summary": "Understand how software is built and distributed: source versus binaries, compilers and interpreters, libraries, and the licences that decide what you can reuse.",
+          "source": "",
+          "track": "",
+          "topic": "",
+          "viewUrl": "https://docs.google.com/document/d/1xJqFqigErntg9vsGp8L4edNrY47TRXo0/edit?usp=drivesdk&ouid=110610665826745549694&rtpof=true&sd=true",
+          "driveId": "1xJqFqigErntg9vsGp8L4edNrY47TRXo0"
+        },
+        {
+          "n": 2,
+          "indexContext": "exam-topic",
+          "id": "lpi-open-source-essentials-02",
+          "slug": "lpi-open-source-essentials-02",
+          "title": "LPIC-5 · 050-100 — Open Source & Open Content Licensing Guide",
+          "summary": "Make sense of licences without a law degree: copyleft, permissive terms, derivative works, compatibility and the real consequences of getting it wrong.",
+          "source": "",
+          "track": "",
+          "topic": "",
+          "viewUrl": "https://docs.google.com/document/d/1oBzuH0678EIkhzJ8LBHs3qQIea9duoPr/edit?usp=drivesdk&ouid=110610665826745549694&rtpof=true&sd=true",
+          "driveId": "1oBzuH0678EIkhzJ8LBHs3qQIea9duoPr"
+        },
+        {
+          "n": 3,
+          "indexContext": "exam-topic",
+          "id": "lpi-open-source-essentials-03",
+          "slug": "lpi-open-source-essentials-03",
+          "title": "LPIC-5 · 050-100 — Creative Commons, Open Content & Open Source Business Models",
+          "summary": "Choose the right open-content licence: Creative Commons modules, public-domain dedication and the business models that turn openness into revenue.",
+          "source": "",
+          "track": "",
+          "topic": "",
+          "viewUrl": "https://docs.google.com/document/d/1EQhL19yKGfyw0M_zC-rtZcMbZPsq9ORJ/edit?usp=drivesdk&ouid=110610665826745549694&rtpof=true&sd=true",
+          "driveId": "1EQhL19yKGfyw0M_zC-rtZcMbZPsq9ORJ"
+        },
+        {
+          "n": 4,
+          "indexContext": "exam-topic",
+          "id": "lpi-open-source-essentials-04",
+          "slug": "lpi-open-source-essentials-04",
+          "title": "LPIC-5 · 050-100 — Service Providers, Compliance & Risk Mitigation",
+          "summary": "See how open-source companies actually earn: service and hosting models, support contracts, compliance duties and risk mitigation.",
+          "source": "",
+          "track": "",
+          "topic": "",
+          "viewUrl": "https://docs.google.com/document/d/1Tv90MvOvNcCfsB8eaAtdjU1p5SumZ_Np/edit?usp=drivesdk&ouid=110610665826745549694&rtpof=true&sd=true",
+          "driveId": "1Tv90MvOvNcCfsB8eaAtdjU1p5SumZ_Np"
+        },
+        {
+          "n": 5,
+          "indexContext": "exam-topic",
+          "id": "lpi-open-source-essentials-05",
+          "slug": "lpi-open-source-essentials-05",
+          "title": "LPIC-5 · 050-100 — Project, Release & Community Management",
+          "summary": "Run an open project: agile and waterfall models, release management, community roles and the rituals that keep contributors engaged.",
+          "source": "",
+          "track": "",
+          "topic": "",
+          "viewUrl": "https://docs.google.com/document/d/1mGM0mY6YYwpr5egXJgphAmNMXdEAsFe6/edit?usp=drivesdk&ouid=110610665826745549694&rtpof=true&sd=true",
+          "driveId": "1mGM0mY6YYwpr5egXJgphAmNMXdEAsFe6"
+        },
+        {
+          "n": 6,
+          "indexContext": "exam-topic",
+          "id": "lpi-open-source-essentials-06",
+          "slug": "lpi-open-source-essentials-06",
+          "title": "LPIC-5 · 050-100 — Development Tools, SCM & Collaboration",
+          "summary": "Work the modern open toolchain: IDEs, linters, CI/CD pipelines, source-code management and the tools that hold distributed teams together.",
+          "source": "",
+          "track": "",
+          "topic": "",
+          "viewUrl": "https://docs.google.com/document/d/1mf5C67goTkKpo3boSlFxLG5CE1F-fgr_/edit?usp=drivesdk&ouid=110610665826745549694&rtpof=true&sd=true",
+          "driveId": "1mf5C67goTkKpo3boSlFxLG5CE1F-fgr_"
+        }
+      ]
+    },
+    {
       "id": "1_L4hHXOlvjL2NfO3naMnp9V-N-dySc4t",
       "slug": "pragmatic-systemd",
       "title": "Pragmatic Systemd",

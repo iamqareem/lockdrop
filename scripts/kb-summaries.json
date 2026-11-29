@@ -11,5 +11,11 @@
   "10-special-directories-and-files-condensed": "Understand /tmp, /run and sticky bits, count hard links, and tell a symlink from a real file — the small filesystem details that cause big surprises.",
   "pragmatic-systemd-01-pragmatic-systemd-pragmatic-systemd-we-are-opensource-com-ta": "Boot architecture without the folklore: how systemd becomes PID 1, how SysV runlevels map to targets, and how to manage units, mounts and startup failures with confidence.",
   "pragmatic-systemd-02-pragmatic-systemd-the-service-unit-file-may-08-16-01-51-test": "Write service units that actually behave: ordering, oneshot jobs, console output, timers instead of cron, clock sync and the journal — with real examples rather than man-page paraphrase.",
-  "pragmatic-systemd-03-pragmatic-systemd-about-the-systemd-journal-the-daemon-will": "Read the journal like an engineer: structured fields, retention and storage, journalctl filtering and formats, DNS resolution fixes, boot-time profiling and cgroup resource control."
+  "pragmatic-systemd-03-pragmatic-systemd-about-the-systemd-journal-the-daemon-will": "Read the journal like an engineer: structured fields, retention and storage, journalctl filtering and formats, DNS resolution fixes, boot-time profiling and cgroup resource control.",
+  "lpi-open-source-essentials-01": "Understand how software is built and distributed: source versus binaries, compilers and interpreters, libraries, and the licences that decide what you can reuse.",
+  "lpi-open-source-essentials-02": "Make sense of licences without a law degree: copyleft, permissive terms, derivative works, compatibility and the real consequences of getting it wrong.",
+  "lpi-open-source-essentials-03": "Choose the right open-content licence: Creative Commons modules, public-domain dedication and the business models that turn openness into revenue.",
+  "lpi-open-source-essentials-04": "See how open-source companies actually earn: service and hosting models, support contracts, compliance duties and risk mitigation.",
+  "lpi-open-source-essentials-05": "Run an open project: agile and waterfall models, release management, community roles and the rituals that keep contributors engaged.",
+  "lpi-open-source-essentials-06": "Work the modern open toolchain: IDEs, linters, CI/CD pipelines, source-code management and the tools that hold distributed teams together."
 }
