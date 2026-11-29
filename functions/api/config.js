@@ -20,6 +20,8 @@ const onRequestGet = async ({ env }) => {
       USDT: "8",
       USDC: "8"
     },
+    /** Per-roadmap GRAM prices the API accepts (e.g. FreeBSD at 3). */
+    gramPrices: ["3", "5"],
     tonTokens: Object.keys(TON_ALLOWED_TOKENS),
     ads: {
       adsgramBlockId,

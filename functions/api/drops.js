@@ -121,8 +121,8 @@ const onRequestPost = async ({ request, env }) => {
     if (!["GRAM", "USDT", "USDC"].includes(tokenSymbol)) {
       return fail("Only GRAM, USDT and USDC are accepted.");
     }
-    if (price !== (tokenSymbol === "GRAM" ? "5" : "8")) {
-      return fail(tokenSymbol === "GRAM" ? "The GRAM price is 5." : "The price is 8 USDT.");
+    if (tokenSymbol === "GRAM" ? !["3", "5"].includes(price) : price !== "8") {
+      return fail(tokenSymbol === "GRAM" ? "The GRAM price must be 3 or 5." : "The price is 8 USDT.");
     }
   }
   let report;

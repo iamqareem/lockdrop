@@ -97,6 +97,8 @@ function stepNumber(file, fm, position) {
   if (fromId) return { n: Number(fromId[1]), indexContext: `id:${fm.id}` };
   const fromName = file.name.match(/^(\d{1,3})[\s.-]/);
   if (fromName) return { n: Number(fromName[1]), indexContext: "filename" };
+  const fromChapter = file.name.match(/Ch(?:apter)?\.?\s*(\d{1,3})/i);
+  if (fromChapter) return { n: Number(fromChapter[1]), indexContext: "chapter-in-filename" };
   const fromSlug = String(fm.slug ?? "").match(/^(\d{1,3})[\s.-]/);
   if (fromSlug) return { n: Number(fromSlug[1]), indexContext: "slug" };
   return { n: position + 1, indexContext: "listing-order" };
@@ -114,7 +116,15 @@ function overview(text) {
     if (scoped) return scoped[1].trim().replace(/\*/g, "").slice(0, 250);
   }
   for (const line of lines) {
-    if (line.startsWith("> ") && !line.startsWith("> **")) return line.slice(2).trim().slice(0, 250);
+    if (line.startsWith("> ") && !line.startsWith("> **")) {
+      return line
+        .slice(2)
+        .trim()
+        .replace(/^[-*]\s*/, "")
+        .replace(/^\*\*[^:]+:\*\*\s*/, "")
+        .replace(/`/g, "")
+        .slice(0, 250);
+    }
   }
   return "";
 }
@@ -179,22 +189,33 @@ if (!files.length) {
   process.exit(1);
 }
 
-const steps = files.map((file, position) => {
-  const markdown = gdrive(["files", "download", file.id, "--stdout"]);
+const downloaded = files.map((file) => ({
+  file,
+  markdown: gdrive(["files", "download", file.id, "--stdout"]),
+}));
+const idPrefix =
+  downloaded
+    .map((d) => String(frontMatter(d.markdown).id ?? "").match(/^([a-z0-9-]+?)-?\d+$/)?.[1])
+    .find(Boolean) ?? target.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+const steps = downloaded.map(({ file, markdown }, position) => {
   const fm = frontMatter(markdown);
   const info = gdrive(["files", "info", file.id]);
   const viewUrl = info.match(/^ViewUrl:\s*(.+)$/m)?.[1]?.trim() ?? "";
   const { n, indexContext } = stepNumber(file, fm, position);
-  const slug = String(fm.slug ?? fm.id ?? file.name.replace(/\.md$/, "")).replace(/-+$/, "");
+  const padded = String(n).padStart(2, "0");
+  const id = String(fm.id ?? `${idPrefix}-${padded}`);
+  const slug = String(fm.slug ?? id).replace(/-+$/, "");
   return {
     n,
     indexContext,
-    id: String(fm.id ?? ""),
+    id,
     slug,
     title: pickTitle(fm, markdown, file.name, fm.source),
     summary: overrides[slug] || String(fm.summary ?? "") || overview(markdown),
     source: String(fm.source ?? ""),
     track: String(fm.track ?? ""),
+    topic: String(fm.topic ?? ""),
     viewUrl,
     driveId: file.id,
   };

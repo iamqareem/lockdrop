@@ -17,6 +17,7 @@ const FALLBACK = {
   categories: [],
   tonWallet: "",
   tonPrices: { GRAM: "5", USDT: "8", USDC: "8" },
+  gramPrices: ["3", "5"],
   tonTokens: ["GRAM", "USDT", "USDC"],
   ads: { adsgramBlockId: "", monetagLink: "" },
   adminConfigured: false,

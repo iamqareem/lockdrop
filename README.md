@@ -137,10 +137,10 @@ After seeding, paid paths are gated explicitly:
 node scripts/gate-roadmaps.mjs
 ```
 
-`scripts/kb-gating.json` names the paid paths and their price (currently Beej
-Git Essentials and Linux From Scratch at 5 GRAM). Gating sets the drops to
-`paid_pure`; `/api/unlock` still verifies the real on-chain payment before
-releasing the URL. Seeding then publishes
+`scripts/kb-gating.json` names the paid paths and their price (Beej Git
+Essentials and Linux From Scratch at 5 GRAM; FreeBSD Handbook at 3 GRAM per
+chapter). GRAM prices of 3 and 5 are accepted by the publish API; other paths
+remain free. Seeding then publishes
 each step with `roadmapSlug`/`stepSlug` and the Drive link as the sealed URL.
 
 Localized, benefit-led step summaries live in `scripts/kb-summaries.json`.
