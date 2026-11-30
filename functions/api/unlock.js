@@ -3,6 +3,7 @@ import { query, execute } from "../_lib/turso.js";
 import { unseal } from "../_lib/crypto.js";
 import { verifyTonPayment } from "../_lib/ton.js";
 import { rateLimit } from "../_lib/auth.js";
+import { requiresPostback } from "../_lib/ads.js";
 const AD_TASK_SECONDS = 8;
 function generateId(length = 16) {
   const bytes = crypto.getRandomValues(new Uint8Array(length));
@@ -101,14 +102,25 @@ const onRequestPost = async ({ request, env }) => {
       waitSeconds: AD_TASK_SECONDS
     });
   }
+  const withProof = requiresPostback(env);
   const tasks = await query(
     env,
-    "SELECT id, drop_id, earliest_at FROM ad_tasks WHERE id = ? AND drop_id = ? LIMIT 1",
+    withProof
+      ? "SELECT id, drop_id, earliest_at, verified FROM ad_tasks WHERE id = ? AND drop_id = ? LIMIT 1"
+      : "SELECT id, drop_id, earliest_at FROM ad_tasks WHERE id = ? AND drop_id = ? LIMIT 1",
     [taskId, drop.id]
   );
   const task = tasks[0];
   if (!task) return fail("That sponsored task has expired. Start it again.", 410);
   const earliest = new Date(task.earliest_at).getTime();
+  // Once a postback secret is configured, a valued Monetag event is the
+  // proof of reward. Before that, the server-gated timer remains the gate.
+  if (withProof && !Number(task.verified)) {
+    return json(
+      { error: "The ad reward has not been confirmed yet.", verified: false },
+      425
+    );
+  }
   if (Date.now() < earliest) {
     return json(
       {

@@ -62,4 +62,5 @@ MONETAG_ZONE_ID = ""
 #   ADSGRAM_BLOCK_ID       Adsgram rewarded-video block (Telegram)
 #   MONETAG_DIRECT_LINK    Monetag smartlink for web sponsored tasks
 #   MONETAG_ZONE_ID        Monetag main rewarded zone id (enables rewarded ads)
+#   ADS_POSTBACK_SECRET    shared secret for /api/ads/postback (enables server proof)
 #   OPENROUTER_API_KEY     optional fallback judge
