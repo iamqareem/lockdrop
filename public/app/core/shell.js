@@ -12,7 +12,7 @@
  */
 import { state, setDarkMode } from "../state.js";
 import { getConfig } from "../config.js";
-import { icon } from "../icons.js";
+import { icon, logoMark } from "../icons.js";
 import { escapeHtml, shortAddress } from "../util.js";
 import { parseHash, render } from "./router.js";
 import { bus } from "./bus.js";
@@ -62,7 +62,7 @@ function topbarHtml(activeView) {
     <header class="topbar">
       <div class="topbar-inner">
         <a href="#/" class="brand">
-          <span class="brand-mark">${icon("lock", "", 15)}</span>
+          <span class="brand-logo">${logoMark("brand-logo-svg", 22)}</span>
           <span>Fossgram</span>
         </a>
         <nav class="topnav">

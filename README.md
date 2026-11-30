@@ -20,6 +20,14 @@ releasing the URL.
 - [Knowledge base and roadmaps](#knowledge-base-and-roadmaps)
 - [Environment](#environment)
 - [Commands](#commands)
+- [Brand asset](#brand-asset)
+
+## Brand asset
+
+`public/fossgram-mark.svg` is the source of truth for the Fossgram mark. It
+uses only navy `#0B2447` and sky `#4FB4E8`, so it reproduces on any canvas —
+screens, print, gifts and clothing. The favicon, PWA icons, Apple touch icon
+and OG card are all generated from the same geometry.
 
 ## Architecture
 

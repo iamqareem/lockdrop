@@ -246,6 +246,21 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
   white-space: nowrap;
 }
 
+/* The brand mark carries its own two-tone palette, so no inverse tile. */
+.brand-logo {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+}
+.brand-logo-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+}
+
 .brand-mark {
   display: grid;
   place-items: center;
