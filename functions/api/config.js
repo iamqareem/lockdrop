@@ -5,6 +5,7 @@ const onRequestGet = async ({ env }) => {
   const adsgramBlockId = (env.ADSGRAM_BLOCK_ID || "").trim();
   const monetagLink = (env.MONETAG_DIRECT_LINK || "").trim();
   const monetagZoneId = (env.MONETAG_ZONE_ID || "").trim();
+  const monetagWebsiteZoneId = (env.MONETAG_WEBSITE_ZONE_ID || "").trim();
   return json({
     categories: CATEGORY_RULES.map((rule) => ({
       id: rule.id,
@@ -27,7 +28,8 @@ const onRequestGet = async ({ env }) => {
     ads: {
       adsgramBlockId,
       monetagLink,
-      monetagZoneId
+      monetagZoneId,
+      monetagWebsiteZoneId
     },
     adminConfigured: Boolean((env.ADMIN_TOKEN || "").trim()),
     features: {

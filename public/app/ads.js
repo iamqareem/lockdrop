@@ -1,7 +1,8 @@
 /** Rewarded-ad providers. No SDK is loaded until an ad is actually requested. */
 import { getConfig } from "./config.js";
 
-const MONETAG_SDK = "https://libtl.com/sdk.js";
+const MONETAG_TMA_SDK = "https://libtl.com/sdk.js";
+const MONETAG_WEB_SDK = "https://publishers.monetag.com/sdk.js";
 
 export function isTelegramContext() {
   return Boolean(window.Telegram?.WebApp?.initData);
@@ -19,21 +20,39 @@ export function monetagZoneId() {
   return String(getConfig().ads?.monetagZoneId ?? "").trim();
 }
 
+/** Website zone from Monetag's normal Website setup. */
+export function monetagWebsiteZoneId() {
+  return String(getConfig().ads?.monetagWebsiteZoneId ?? "").trim();
+}
+
+/**
+ * Pick the zone and SDK for the current context. Telegram Mini App prefers
+ * the TMA zone; the browser uses the Website zone. Either one alone works.
+ */
+function monetagSetup() {
+  const tma = monetagZoneId();
+  const web = monetagWebsiteZoneId();
+  if (isTelegramContext() && tma) return { zone: tma, sdk: MONETAG_TMA_SDK };
+  if (web) return { zone: web, sdk: MONETAG_WEB_SDK };
+  if (tma) return { zone: tma, sdk: MONETAG_TMA_SDK };
+  return null;
+}
+
 export function hasAdsgram() {
   return Boolean(adsgramBlockId());
 }
 
-/** True when a Monetag rewarded zone is configured. */
+/** True when a Monetag rewarded zone is configured for this context. */
 export function hasMonetagReward() {
-  return Boolean(monetagZoneId());
+  return Boolean(monetagSetup());
 }
 
 export function hasMonetag() {
   return Boolean(monetagLink()) || hasMonetagReward();
 }
 
-/** Loads the Monetag TMA SDK for a zone and returns its show handler. */
-async function monetagHandler(zone) {
+/** Loads the Monetag SDK for the chosen zone and returns its show handler. */
+async function monetagHandler(zone, sdkUrl) {
   const name = `show_${zone}`;
   if (typeof window[name] === "function") return window[name];
 
@@ -47,7 +66,7 @@ async function monetagHandler(zone) {
       return;
     }
     const script = document.createElement("script");
-    script.src = MONETAG_SDK;
+    script.src = sdkUrl;
     script.async = true;
     script.dataset.monetagZone = zone;
     script.dataset.zone = zone;
@@ -67,10 +86,10 @@ async function monetagHandler(zone) {
  * verification is not a reward.
  */
 export async function runMonetagReward({ ymid } = {}) {
-  const zone = monetagZoneId();
-  if (!zone) return { completed: false, provider: "none" };
+  const setup = monetagSetup();
+  if (!setup) return { completed: false, provider: "none" };
   try {
-    const show = await monetagHandler(zone);
+    const show = await monetagHandler(setup.zone, setup.sdk);
     const result = await show({
       type: "end",
       ymid: ymid || `drop-${Date.now()}`,

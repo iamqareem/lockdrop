@@ -167,7 +167,8 @@ Secrets (set with `wrangler pages secret put <NAME>`):
 | `TONAPI_TOKEN` | optional TonAPI key |
 | `ADSGRAM_BLOCK_ID` | rewarded-video block (Telegram) |
 | `MONETAG_DIRECT_LINK` | sponsored-task link on the web |
-| `MONETAG_ZONE_ID` | Monetag main rewarded zone (enables rewarded ads) |
+| `MONETAG_ZONE_ID` | Monetag Telegram Mini App rewarded zone |
+| `MONETAG_WEBSITE_ZONE_ID` | Monetag Website rewarded zone (browser) |
 | `ADS_POSTBACK_SECRET` | shared secret for server-verified ad rewards |
 
 ### Verified ad rewards

@@ -51,6 +51,8 @@ ADSGRAM_BLOCK_ID = ""
 MONETAG_DIRECT_LINK = ""
 # Monetag rewarded zone (main zone id) for rewarded-video unlocks.
 MONETAG_ZONE_ID = ""
+# Website zone id from Monetag's Website setup (browser rewarded ads).
+MONETAG_WEBSITE_ZONE_ID = ""
 
 # Secrets — set with `wrangler pages secret put <NAME>`:
 #   TURSO_DATABASE_URL     libsql://lockdrop-xxxx.turso.io
@@ -61,6 +63,7 @@ MONETAG_ZONE_ID = ""
 #   TONAPI_TOKEN           optional TonAPI key for higher verification rate limits
 #   ADSGRAM_BLOCK_ID       Adsgram rewarded-video block (Telegram)
 #   MONETAG_DIRECT_LINK    Monetag smartlink for web sponsored tasks
-#   MONETAG_ZONE_ID        Monetag main rewarded zone id (enables rewarded ads)
+#   MONETAG_ZONE_ID        Monetag Telegram Mini App rewarded zone id
+#   MONETAG_WEBSITE_ZONE_ID Monetag Website rewarded zone id (browser)
 #   ADS_POSTBACK_SECRET    shared secret for /api/ads/postback (enables server proof)
 #   OPENROUTER_API_KEY     optional fallback judge
