@@ -403,9 +403,11 @@ async function loadFeed() {
 
   const term = searchState.searchQuery;
   const searching = Boolean(term.trim());
-  // A learning path spans every category — a chip filter must not hide its
-  // steps. The path rail reads from this same list.
-  const category = feedState.mode === "path" ? "" : feedState.feedCategory;
+  // A learning path spans every category and every drop of ONE roadmap —
+  // not the newest 40 drops of the whole feed, which hides older paths.
+  const isPath = feedState.mode === "path";
+  const category = isPath ? "" : feedState.feedCategory;
+  const roadmap = isPath ? activeRoadmap()?.slug ?? "" : "";
   feedState.feedBusy = true;
   // The skeleton is only for the very first paint. Afterwards the old cards
   // stay on screen, dimmed, until the new ones arrive.
@@ -423,8 +425,9 @@ async function loadFeed() {
       });
     } else {
       const data = await listDrops({
-        limit: 40,
+        limit: 100,
         category,
+        roadmap,
         signal: controller.signal,
       });
       drops = data.drops ?? [];

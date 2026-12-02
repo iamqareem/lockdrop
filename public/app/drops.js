@@ -16,7 +16,13 @@ const COLUMNS = PUBLIC_DROP_COLUMNS.join(", ");
  * The public drop feed, newest first.
  * `cursor` is the `created_at` of the last row from the previous page.
  */
-export async function listDrops({ category = "", cursor = "", limit = 40, signal } = {}) {
+export async function listDrops({
+  category = "",
+  cursor = "",
+  limit = 40,
+  roadmap = "",
+  signal
+} = {}) {
   const where = ["status = 'active'"];
   const args = [];
 
@@ -27,6 +33,13 @@ export async function listDrops({ category = "", cursor = "", limit = 40, signal
   if (category) {
     where.push("category_id = ?");
     args.push(category);
+  }
+  // Path mode needs every step of ONE roadmap, not the newest N drops of
+  // the whole feed. Without this filter, a growing feed silently hides
+  // older roadmaps from the path view.
+  if (roadmap) {
+    where.push("roadmap_slug = ?");
+    args.push(roadmap);
   }
 
   const rows = await query(
