@@ -126,18 +126,23 @@ the stamp, returning visitors keep running stale JavaScript.
 
 ## Knowledge base and roadmaps
 
-Roadmaps come from the **LockDrop Knowledge Base** in Google Drive, one path
-at a time:
+Roadmaps are imported from **local markdown files only** — no Google Drive
+API, OAuth token or third-party CLI is involved, so nothing can touch your
+Google account.
+
+Put one folder per roadmap under `content/roadmaps/<slug>/`, with one `.md`
+file per step. Each file can declare front matter (`id`, `slug`, `title`,
+`summary`, `track`, `url`), where `url` is the destination revealed on unlock.
+Then import one roadmap at a time:
 
 ```sh
-node scripts/import-kb.mjs "Linux Essentials"
-node scripts/import-kb.mjs "Beejs Networking Essentials"
+node scripts/import-local.mjs "my-roadmap"
 ```
 
-The script uses the `gdrive` CLI to list a Drive folder, download each
-markdown file, capture its `ViewUrl`, derive order from front matter (with
-filename fallbacks) and pick the stage label from the Master Technical Index.
-It merges the path into `public/data/roadmaps.json`.
+The importer derives order from front matter (with filename exam-topic
+fallbacks), merges into `public/data/roadmaps.json`, and prints the payload
+for seeding. Optional stage labels live in `scripts/kb-stages.json` and
+curated step summaries in `scripts/kb-summaries.json`.
 
 After seeding, paid paths are gated explicitly:
 
@@ -148,10 +153,8 @@ node scripts/gate-roadmaps.mjs
 `scripts/kb-gating.json` names the paid paths and their price (Beej Git
 Essentials and Linux From Scratch at 5 GRAM; FreeBSD Handbook at 3 GRAM per
 chapter). GRAM prices of 3 and 5 are accepted by the publish API; other paths
-remain free. Seeding then publishes
-each step with `roadmapSlug`/`stepSlug` and the Drive link as the sealed URL.
-
-Localized, benefit-led step summaries live in `scripts/kb-summaries.json`.
+remain free. Seeding publishes each step with `roadmapSlug`/`stepSlug` and
+the file's `url` as the sealed link.
 
 ## Environment
 
