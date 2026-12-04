@@ -2269,23 +2269,35 @@ pre.code {
 }
 
 .path-rail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   border: 1px solid var(--brand-border);
   border-radius: var(--radius-lg);
   background: var(--brand-surface);
   padding: 18px 20px;
   margin-bottom: 20px;
-  display: grid;
   gap: 14px;
+  min-width: 0;
+}
+/* A long roadmap title or Continue label must never widen the grid track. */
+.path-rail > * {
+  min-width: 0;
 }
 .path-rail-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 16px;
+  gap: 10px 16px;
+}
+.path-rail-head > div {
+  min-width: 0;
+  flex: 1 1 auto;
 }
 .path-rail-head .prompt-ask {
   font-size: var(--fs-md);
   margin: 0;
+  overflow-wrap: anywhere;
 }
 .path-stages {
   display: flex;
@@ -2293,6 +2305,8 @@ pre.code {
   align-items: center;
   gap: 8px;
   margin-top: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .path-stage {
   font-family: var(--font-mono);
@@ -2313,10 +2327,12 @@ pre.code {
   flex-shrink: 0;
 }
 .path-progress {
+  width: 100%;
   height: 3px;
   border-radius: 999px;
   background: var(--surface-3);
   overflow: hidden;
+  min-width: 0;
 }
 .path-progress span {
   display: block;
@@ -2328,6 +2344,18 @@ pre.code {
 .path-cta {
   display: flex;
   align-items: center;
+  min-width: 0;
+}
+.path-cta .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .path-cta .btn {
+    width: 100%;
+  }
 }
 
 .step-badge {
