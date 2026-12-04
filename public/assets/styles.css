@@ -5,18 +5,19 @@
    ===================================================================== */
 
 :root {
-  /* Warm paper neutrals — Claude's palette, not a cool grey ramp. */
-  --bg: #faf9f5;
-  --surface: #fffdfa;
-  --surface-2: #f1efe8;
-  --surface-3: #e8e5db;
-  --border: #e7e3d9;
-  --border-strong: #d4cfc1;
-  --text: #1f1e1d;
-  --text-muted: #6f6d66;
-  --text-subtle: #9c998e;
-  --inverse: #1f1e1d;
-  --inverse-fg: #faf9f5;
+  /* Cool slate neutrals — the light counterpart of the midnight palette. */
+  --bg: #f3f7fb;
+  --surface: #ffffff;
+  --surface-2: #e8eff6;
+  --surface-3: #dce6f0;
+  --border: #d9e3ed;
+  --border-strong: #c2d0de;
+  --text: #0a1220;
+  --text-muted: #526579;
+  --text-subtle: #7c8da0;
+  --inverse: #0a1220;
+  --inverse-fg: #f5f8fc;
+  --icon-bg: #e8eff6;
   --danger: #a4342c;
   --danger-bg: #f9ece9;
   --warn: #8a6116;
@@ -57,10 +58,10 @@
    * the light value is paper-white, the dark value is raised charcoal.
    */
   --input-bg: #ffffff;
-  --input-fg: #1f1e1d;
-  --input-border: #d4cfc1;
-  --input-placeholder: #9c998e;
-  --input-focus: #1f1e1d;
+  --input-fg: #0a1220;
+  --input-border: #c2d0de;
+  --input-placeholder: #7c8da0;
+  --input-focus: #0a1220;
   color-scheme: light;
 
   --radius-sm: 8px;
@@ -110,17 +111,19 @@
 }
 
 .dark {
-  --bg: #1f1e1d;
-  --surface: #262523;
-  --surface-2: #302e2b;
-  --surface-3: #3a3834;
-  --border: #37352f;
-  --border-strong: #4b4842;
-  --text: #f5f4ee;
-  --text-muted: #a5a298;
-  --text-subtle: #78756c;
-  --inverse: #f5f4ee;
-  --inverse-fg: #1f1e1d;
+  /* Deep midnight slate canvas, slate-gray elevation, cool off-white text. */
+  --bg: #0a1220;
+  --surface: #17243a;
+  --surface-2: #1f2f48;
+  --surface-3: #293b55;
+  --border: #24354c;
+  --border-strong: #354a64;
+  --text: #f5f8fc;
+  --text-muted: #a9b8ca;
+  --text-subtle: #7d8fa6;
+  --inverse: #f5f8fc;
+  --inverse-fg: #0a1220;
+  --icon-bg: #1b2636;
   --danger: #e8938a;
   --danger-bg: #33221f;
   --warn: #ddb869;
@@ -150,11 +153,11 @@
   --shadow-float: 0 8px 28px rgba(0, 0, 0, 0.5);
 
   /* Raised charcoal controls on the dark panel, with light readable text. */
-  --input-bg: #302e2b;
-  --input-fg: #f5f4ee;
-  --input-border: #4b4842;
-  --input-placeholder: #a5a298;
-  --input-focus: #f5f4ee;
+  --input-bg: #1f2f48;
+  --input-fg: #f5f8fc;
+  --input-border: #354a64;
+  --input-placeholder: #a9b8ca;
+  --input-focus: #f5f8fc;
   color-scheme: dark;
 }
 
@@ -308,7 +311,7 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
   width: 34px;
   height: 34px;
   border-radius: 9px;
-  background: var(--surface-2);
+  background: var(--icon-bg);
   color: var(--text);
   flex-shrink: 0;
 }
@@ -628,7 +631,7 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
 }
 
 .btn-secondary {
-  background: transparent;
+  background: var(--surface);
   border-color: var(--border-strong);
   color: var(--text);
 }
@@ -670,7 +673,7 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
   height: 36px;
   border-radius: 11px;
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--icon-bg);
   color: var(--text-muted);
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
@@ -1586,7 +1589,7 @@ table.data tbody tr:hover {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--text) 6%, transparent);
+  background: var(--icon-bg);
   flex-shrink: 0;
 }
 
@@ -2433,7 +2436,7 @@ pre.code {
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--text) 5%, transparent);
+  background: var(--icon-bg);
 }
 .modal--compact .category-list .category-option.is-active {
   border-color: var(--border-strong);
@@ -2603,7 +2606,7 @@ pre.code {
   width: 24px;
   height: 24px;
   border-radius: 7px;
-  background: color-mix(in srgb, var(--text) 5%, transparent);
+  background: var(--icon-bg);
   flex-shrink: 0;
 }
 .category-chip-icon .brand-mark {

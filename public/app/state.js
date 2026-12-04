@@ -59,7 +59,7 @@ export function setState(patch) {
 export function paintThemeMeta(enabled) {
   document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
     const forDark = (meta.getAttribute("media") || "").includes("dark");
-    meta.setAttribute("content", forDark === enabled ? "#0b2447" : "#f3fafe");
+    meta.setAttribute("content", forDark === enabled ? "#0a1220" : "#f3f7fb");
   });
 }
 
