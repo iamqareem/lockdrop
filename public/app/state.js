@@ -55,10 +55,19 @@ export function setState(patch) {
   notify();
 }
 
+/** Keep the mobile browser chrome in the same palette as the shell. */
+export function paintThemeMeta(enabled) {
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    const forDark = (meta.getAttribute("media") || "").includes("dark");
+    meta.setAttribute("content", forDark === enabled ? "#0b2447" : "#f3fafe");
+  });
+}
+
 export function setDarkMode(enabled) {
   state.isDarkMode = enabled;
   storageSet("lockdrop_dark_mode", String(enabled));
   document.documentElement.classList.toggle("dark", enabled);
   document.documentElement.classList.toggle("light", !enabled);
+  paintThemeMeta(enabled);
   notify();
 }

@@ -11,7 +11,7 @@
  * `core/shell.js` and `views/`. Keeping it this thin is what lets a view be
  * lifted out into its own service without dragging the app apart with it.
  */
-import { state } from "./state.js";
+import { state, paintThemeMeta } from "./state.js";
 import { loadConfig } from "./config.js";
 import { loadTursoConfig } from "./turso.js";
 import { restoreTon } from "./wallet.js";
@@ -26,10 +26,12 @@ import "./services/admin/index.js";
 import "./services/feed/index.js";
 import "./services/lock/index.js";
 import "./services/payment/index.js";
+import "./services/templates/index.js";
 
 export async function boot() {
   document.documentElement.classList.toggle("dark", state.isDarkMode);
   document.documentElement.classList.toggle("light", !state.isDarkMode);
+  paintThemeMeta(state.isDarkMode);
 
   if (window.Telegram?.WebApp) {
     const tg = window.Telegram.WebApp;

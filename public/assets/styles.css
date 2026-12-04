@@ -25,14 +25,29 @@
   --ok-bg: #eaf3ea;
 
   /*
-   * A single restrained Telegram blue. --accent is for dots and hairlines;
-   * --accent-ink is contrast-adjusted for text and focus rings (5.6:1 on
-   * the light surface). No large fills — the palette stays monochrome.
+   * Monochromatic blue ramp. Blue is now a surface language, not just an
+   * accent: soft sky surfaces with navy content in light mode, deep navy
+   * surfaces with sky content in dark mode. Verdict colours stay semantic.
    */
-  --accent: #229ed9;
-  --accent-ink: #0b6e9b;
-  --accent-fill: #0b6e9b;
-  --accent-on: #fffdfa;
+  --blue-950: #0b2447;
+  --blue-800: #0b6e9b;
+  --blue-600: #229ed9;
+  --blue-400: #4fb4e8;
+  --blue-200: #bfe1f3;
+  --blue-100: #e7f4fc;
+  --blue-050: #f3fafe;
+  --brand-bg: var(--blue-050);
+  --brand-surface: var(--blue-100);
+  --brand-fg: var(--blue-950);
+  --brand-muted: var(--blue-800);
+  --brand-border: var(--blue-200);
+  --brand-fill: var(--blue-800);
+  --brand-on: var(--blue-050);
+
+  --accent: var(--blue-600);
+  --accent-ink: var(--blue-800);
+  --accent-fill: var(--blue-800);
+  --accent-on: var(--blue-050);
   --accent-soft: color-mix(in srgb, var(--accent-ink) 12%, transparent);
 
   /*
@@ -112,10 +127,24 @@
   --warn-bg: #322818;
   --ok: #93c79b;
   --ok-bg: #1f2c20;
-  --accent: #4fb4e8;
-  --accent-ink: #8fd5fa;
-  --accent-fill: #4fb4e8;
-  --accent-on: #1f1e1d;
+  --blue-950: #0b2447;
+  --blue-800: #0b6e9b;
+  --blue-600: #4fb4e8;
+  --blue-400: #8fd5fa;
+  --blue-200: #1f4e6b;
+  --blue-100: #16344a;
+  --blue-050: #12283a;
+  --brand-bg: var(--blue-950);
+  --brand-surface: var(--blue-100);
+  --brand-fg: #eaf6fd;
+  --brand-muted: var(--blue-400);
+  --brand-border: var(--blue-200);
+  --brand-fill: var(--blue-600);
+  --brand-on: var(--blue-950);
+  --accent: var(--blue-600);
+  --accent-ink: var(--blue-400);
+  --accent-fill: var(--blue-600);
+  --accent-on: var(--blue-950);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
   --shadow-float: 0 8px 28px rgba(0, 0, 0, 0.5);
@@ -211,8 +240,8 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
   position: sticky;
   top: 0;
   z-index: 30;
-  border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border-bottom: 1px solid var(--brand-border);
+  background: color-mix(in srgb, var(--brand-bg) 92%, transparent);
   backdrop-filter: blur(14px);
   display: none;
 }
@@ -244,6 +273,7 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
+  color: var(--brand-fg);
 }
 
 /* The brand mark carries its own two-tone palette, so no inverse tile. */
@@ -299,16 +329,16 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
   align-items: center;
   gap: 7px;
   padding: 6px 0;
-  color: var(--text-muted);
+  color: var(--brand-muted);
   transition: color 0.15s ease;
 }
 
 .topnav a:hover {
-  color: var(--text);
+  color: var(--brand-fg);
 }
 
 .topnav a.is-active {
-  color: var(--text);
+  color: var(--brand-fg);
   font-weight: 500;
 }
 
@@ -547,8 +577,8 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
 }
 
 .nav-icon.is-active {
-  color: var(--text);
-  background: var(--surface-2);
+  color: var(--brand-fg);
+  background: var(--brand-surface);
 }
 
 .nav-icon:disabled {
@@ -1435,7 +1465,7 @@ table.data tbody tr:hover {
   max-height: 84vh;
   overflow-y: auto;
   border-radius: var(--radius-xl);
-  border: 1px solid var(--border);
+  border: 1px solid var(--brand-border);
   background: var(--surface);
   padding: 28px;
   box-shadow: var(--shadow-float);
@@ -1455,6 +1485,8 @@ table.data tbody tr:hover {
   align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--brand-border);
   margin-bottom: 22px;
 }
 
@@ -1818,7 +1850,7 @@ pre.code {
 }
 
 .steps .is-current {
-  color: var(--text);
+  color: var(--brand-fill);
 }
 
 /* ------------------------------------------- the prompt row and its button */
@@ -2234,9 +2266,9 @@ pre.code {
 }
 
 .path-rail {
-  border: 1px solid var(--border);
+  border: 1px solid var(--brand-border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--brand-surface);
   padding: 18px 20px;
   margin-bottom: 20px;
   display: grid;
@@ -2264,10 +2296,10 @@ pre.code {
   font-size: var(--fs-micro);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  color: var(--text-subtle);
+  color: var(--brand-muted);
 }
 .path-stage.is-done {
-  color: var(--ok);
+  color: var(--brand-fill);
 }
 .path-sep {
   color: var(--border-strong);
@@ -2287,7 +2319,7 @@ pre.code {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--text);
+  background: var(--brand-fill);
   transition: width 0.3s ease;
 }
 .path-cta {
@@ -2441,9 +2473,9 @@ pre.code {
 .feed-hero {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1px solid var(--brand-border);
   border-radius: var(--radius-xl);
-  background: var(--surface);
+  background: var(--brand-surface);
   padding: 28px;
   margin-bottom: 20px;
 }
@@ -2452,8 +2484,8 @@ pre.code {
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--text) 5%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--text) 5%, transparent) 1px, transparent 1px);
+    linear-gradient(to right, color-mix(in srgb, var(--brand-fg) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--brand-fg) 6%, transparent) 1px, transparent 1px);
   background-size: 28px 28px;
   -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%);
   mask-image: linear-gradient(to bottom, #000, transparent 85%);
@@ -2470,7 +2502,7 @@ pre.code {
   font-size: var(--fs-micro);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  color: var(--text-subtle);
+  color: var(--brand-muted);
 }
 .hero-eyebrow-dot {
   width: 6px;
@@ -2498,13 +2530,14 @@ pre.code {
   font-weight: 500;
   letter-spacing: -0.03em;
   line-height: var(--lh-tight);
+  color: var(--brand-fg);
 }
 .hero-copy {
   max-width: 48ch;
   margin: 10px 0 0;
   font-size: var(--fs-base);
   line-height: var(--lh-body);
-  color: var(--text-muted);
+  color: var(--brand-fg);
 }
 .hero-actions {
   display: flex;
@@ -2550,11 +2583,18 @@ pre.code {
   color: var(--text);
   background: var(--surface-2);
 }
+.category-chip.is-active .chip-count {
+  color: inherit;
+  opacity: 0.75;
+}
+.category-chip.is-active .category-chip-icon {
+  background: color-mix(in srgb, var(--brand-on) 14%, transparent);
+}
 .category-chip.is-active {
   position: relative;
-  color: var(--text);
-  background: var(--surface-2);
-  border-color: color-mix(in srgb, var(--accent-ink) 40%, var(--border-strong));
+  color: var(--brand-on);
+  background: var(--brand-fill);
+  border-color: var(--brand-fill);
 }
 /* Same quiet tile as the modal icons, so the rail does not glare. */
 .category-chip-icon {
@@ -2584,16 +2624,15 @@ pre.code {
   gap: 16px;
   margin-top: 22px;
   padding: 18px 20px;
-  border: 1px solid color-mix(in srgb, var(--accent-ink) 26%, var(--border));
+  border: 1px solid var(--brand-border);
   border-radius: var(--radius-lg);
-  /* A faint brand shade, not a blue banner. */
-  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  background: var(--brand-surface);
 }
 .feed-cta-copy {
   margin: 0;
   font-size: var(--fs-sm);
   font-weight: 500;
-  color: var(--text);
+  color: var(--brand-fg);
 }
 .feed-cta-sub {
   margin: 6px 0 0;
@@ -2601,7 +2640,7 @@ pre.code {
   font-size: var(--fs-micro);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  color: var(--text-subtle);
+  color: var(--brand-muted);
 }
 @media (max-width: 767px) {
   .feed-hero {
