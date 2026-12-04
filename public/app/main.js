@@ -45,7 +45,7 @@ export async function boot() {
     try {
       tg.ready();
       tg.expand();
-      const bg = state.isDarkMode ? "#1f1e1d" : "#faf9f5";
+      const bg = state.isDarkMode ? "#0a1220" : "#f3f7fb";
       tg.setHeaderColor?.(bg);
       tg.setBackgroundColor?.(bg);
       // Fullscreen is only meaningful — and only supported — in the client.

@@ -33,7 +33,7 @@ export const state = {
   /** The connected wallet, offered as the default payout address. */
   sellerWallet: "",
 
-  isDarkMode: storageGet("lockdrop_dark_mode") === "true",
+  isDarkMode: (storageGet("lockdrop_dark_mode") ?? "true") === "true",
 
   /** True when the direct Turso read path is configured. */
   tursoReady: false,

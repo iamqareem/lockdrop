@@ -1,8 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      // Dark is the default. A stored "false" is the only opt-out, and is
+      // applied before the stylesheet so a returning light-mode visitor
+      // never sees a flash of the wrong theme.
+      (function () {
+        try {
+          var light = localStorage.getItem("lockdrop_dark_mode") === "false";
+          document.documentElement.classList.toggle("dark", !light);
+          document.documentElement.classList.toggle("light", light);
+        } catch (e) {
+          document.documentElement.classList.add("dark");
+        }
+      })();
+    </script>
     <title>Fossgram — scoped access for shared knowledge</title>
     <meta
       name="description"
