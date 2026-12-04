@@ -258,7 +258,6 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 7px;
 }
 
 .brand-mark {
@@ -421,18 +420,23 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
  * horizontally and vertically — the way a command palette's is. The later
  * steps are working forms and stay at the top where their stepper is.
  */
-.main.is-create {
+.main.is-create,
+.main.is-drop,
+.main.is-admin {
   display: flex;
   flex-direction: column;
+  justify-content: center;
 }
 
 /* Auto margins cancel flex stretch, so the width has to be explicit. */
-.main.is-create .narrow {
+.main.is-create .narrow,
+.main.is-drop .narrow,
+.main.is-admin .narrow {
   width: 100%;
+  margin-block: auto;
 }
 
 .prompt-stage {
-  flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;

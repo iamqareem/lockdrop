@@ -122,25 +122,12 @@ export function icon(name, className = "", size = 16) {
 export const ICON_NAMES = Object.keys(STROKE);
 
 /**
- * The Fossgram mark: an F built from two interlocking chain links, in navy
- * and sky. Inline so the top bar needs no image request, and identical to
- * public/favicon.svg so screens, print and merchandise stay consistent.
+ * The Fossgram mark: a geometric uppercase F made only of straight edges
+ * and right angles, in navy and sky. Identical to public/favicon.svg.
  */
 export function logoMark(className = "logo-mark", size = 22) {
   return `<svg class="${className}" width="${size}" height="${size}" viewBox="0 0 512 512" fill="none" aria-hidden="true" focusable="false">
-    <rect width="512" height="512" rx="112" fill="#0B2447"/>
-    <g fill="#4FB4E8">
-      <rect x="142" y="104" width="76" height="304" rx="38"/>
-      <rect x="142" y="104" width="222" height="76" rx="38"/>
-      <rect x="142" y="236" width="166" height="76" rx="38"/>
-    </g>
-    <g fill="#0B2447">
-      <circle cx="340" cy="142" r="26"/>
-      <circle cx="284" cy="274" r="26"/>
-    </g>
-    <g stroke="#4FB4E8" stroke-width="16">
-      <circle cx="340" cy="142" r="26"/>
-      <circle cx="284" cy="274" r="26"/>
-    </g>
+    <rect width="512" height="512" fill="#0B2447"/>
+    <path fill="#4FB4E8" d="M128 96H384V160H192V232H352V296H192V416H128Z"/>
   </svg>`;
 }
