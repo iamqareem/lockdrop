@@ -330,8 +330,24 @@ async function renderDropView(dropId) {
       });
 
       statusEl.textContent = "Verifying the TON payment…";
-      const result = await api.unlock({ dropId: drop.id, txHash: reference });
-      reveal(result.url);
+      // TonAPI indexes a few seconds after the wallet broadcasts. Poll with
+      // backoff instead of failing on the first "not found".
+      let unlocked = false;
+      for (let attempt = 0; attempt < 8 && !unlocked; attempt += 1) {
+        if (attempt > 0) {
+          statusEl.textContent = `Waiting for TON confirmation… (${attempt + 1}/8)`;
+        }
+        try {
+          const result = await api.unlock({ dropId: drop.id, txHash: reference });
+          reveal(result.url);
+          unlocked = true;
+        } catch (err) {
+          const message = err instanceof Error ? err.message : String(err);
+          const retryable = /no matching|not found|pending|lookup|temporar|try again|rate|timeout/i.test(message);
+          if (!retryable || attempt === 7) throw err;
+          await new Promise((resolve) => setTimeout(resolve, 4000));
+        }
+      }
     } catch (err) {
       showError(err instanceof Error ? err.message : "The payment failed.");
       statusEl.classList.add("hidden");

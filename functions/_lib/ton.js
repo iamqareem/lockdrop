@@ -32,10 +32,19 @@ function sameAddress(a, b) {
   return Boolean(a && b) && key(a) === key(b);
 }
 
-function expectedUnits(amount, decimals) {
-  const value = Number(amount);
-  if (!Number.isFinite(value) || value <= 0) return null;
-  return BigInt(Math.round(value * 10 ** decimals));
+/** Exact decimal-string to atomic units — no floating point rounding. */
+export function expectedUnits(amount, decimals) {
+  const text = String(amount ?? "").trim();
+  if (!/^\d+(\.\d+)?$/.test(text)) return null;
+  const [whole, fraction = ""] = text.split(".");
+  const padded = (fraction + "0".repeat(decimals)).slice(0, decimals);
+  const units =
+    BigInt(whole || "0") * 10n ** BigInt(decimals) + BigInt(padded || "0");
+  return units > 0n ? units : null;
+}
+
+function normalizeSymbol(value) {
+  return String(value ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
 
 /**
@@ -93,8 +102,8 @@ export async function verifyTonPayment(env, { dropId, token, amount, fetchImpl }
       const transfer = isTon ? action.ton_transfer : action.jetton_transfer;
       if (!transfer) continue;
       if (isJetton) {
-        const jettonSymbol = String(transfer.jetton?.symbol ?? "").toUpperCase();
-        if (jettonSymbol !== symbol) continue;
+        const jettonSymbol = normalizeSymbol(transfer.jetton?.symbol ?? "");
+        if (jettonSymbol !== symbol && !jettonSymbol.includes(symbol)) continue;
       }
       const recipient = transfer.recipient?.address ?? transfer.recipient;
       if (!sameAddress(recipient, wallet)) continue;
@@ -116,7 +125,7 @@ export async function verifyTonPayment(env, { dropId, token, amount, fetchImpl }
       };
     }
   }
-  return { ok: false, reason: "No matching TON payment was found yet." };
+  return { ok: false, reason: "No matching TON payment was found yet.", pending: true };
 }
 
 export { ALLOWED as TON_ALLOWED_TOKENS };

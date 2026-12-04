@@ -123,10 +123,19 @@ export async function sendTonPayment({ token, price, dropId, onStatus }) {
 
   let message;
   if (selected.symbol === "GRAM") {
-    const { toNano } = await import(TON_CORE_URL).catch(() => ({}));
-    const nano = toNano ? toNano(amount).toString() : String(BigInt(Math.round(Number(amount) * 1e9)));
+    const { beginCell, toNano } = await import(TON_CORE_URL).catch(() => ({}));
+    const nano = toNano
+      ? toNano(amount).toString()
+      : String(BigInt(Math.round(Number(amount) * 1e9)));
+    // A native transfer needs an explicit memo or no server-side matcher can
+    // tell which drop it pays for. Jettons already carry this in forward_payload.
+    const payload = beginCell
+      ? beginCell().storeUint(0, 32).storeStringTail(dropId).endCell().toBoc().toString("base64")
+      : undefined;
     status(`Sending ${amount} GRAM — confirm in your wallet…`);
-    message = { address: TON_WALLET, amount: nano };
+    message = payload
+      ? { address: TON_WALLET, amount: nano, payload }
+      : { address: TON_WALLET, amount: nano };
   } else {
     const { walletAddress, decimals } = await tonJettonWallet(selected.symbol);
     if (!walletAddress) throw new WalletError("Could not resolve the token wallet.", "TON_API");
