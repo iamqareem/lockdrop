@@ -168,26 +168,10 @@ Secrets (set with `wrangler pages secret put <NAME>`):
 | `ADMIN_TOKEN` | admin bearer token |
 | `TON_WALLET_ADDRESS` | TON address receiving payments |
 | `TONAPI_TOKEN` | optional TonAPI key |
-| `ADSGRAM_BLOCK_ID` | rewarded-video block (Telegram) |
-| `MONETAG_DIRECT_LINK` | sponsored-task link on the web |
-| `MONETAG_ZONE_ID` | Monetag Telegram Mini App rewarded zone |
-| `MONETAG_WEBSITE_ZONE_ID` | Monetag Website rewarded zone (browser) |
-| `ADS_POSTBACK_SECRET` | shared secret for server-verified ad rewards |
+| `MONETAG_DIRECT_LINK` | sponsored-task link shown on ad-gated unlocks |
 
-### Verified ad rewards
-
-When `ADS_POSTBACK_SECRET` is set, an ad-gated unlock is released only after
-Monetag calls `GET /api/ads/postback` with that secret, the server task id as
-`ymid`, and `reward_event_type=valued`. Configure this URL in Monetag's main
-rewarded zone:
-
-```
-https://drops.ugaplex.com/api/ads/postback?secret=<ADS_POSTBACK_SECRET>&ymid={ymid}&reward_event_type={reward_event_type}
-```
-
-The endpoint acknowledges unvalued or unknown events with 200 so Monetag
-stops retrying. Until the secret is configured, the existing server-gated
-timer remains the unlock gate.
+Ad-gated unlocks open this Direct Link when tapped, then release after the
+server-gated timer. No ad SDK is loaded on normal page load.
 
 `public/turso.json` carries only a read-only token scoped to `drops:data_read`.
 There is deliberately no write token in the browser.

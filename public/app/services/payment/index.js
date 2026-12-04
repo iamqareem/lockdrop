@@ -22,15 +22,7 @@ import {
   copyText,
 } from "../../util.js";
 import { sendTonPayment, TON_TOKENS } from "../../wallet.js";
-import {
-  hasAdsgram,
-  hasMonetag,
-  hasMonetagReward,
-  runMonetagReward,
-  isTelegramContext,
-  monetagLink,
-  runAdsgramReward,
-} from "../../ads.js";
+import { hasMonetag, monetagLink } from "../../ads.js";
 import { paymentState } from "./state.js";
 
 function detailHtml(drop) {
@@ -117,11 +109,9 @@ function detailHtml(drop) {
                   isFree ? "btn-primary" : "btn-secondary"
                 } btn-block">
                    ${
-                     hasMonetagReward() || (hasAdsgram() && isTelegramContext())
-                       ? "Watch a rewarded ad to unlock free"
-                       : isFree && !hasMonetag()
-                         ? "Unlock the link"
-                         : "Complete a sponsored task to unlock free"
+                     isFree && !hasMonetag()
+                       ? "Unlock the link"
+                       : "Complete a sponsored task to unlock free"
                    }
                  </button>`
               : ""
@@ -261,24 +251,13 @@ async function renderDropView(dropId) {
     btn.disabled = true;
 
     try {
-      // Ask the server first: the task id is both the ad's ymid and the
-      // reference the release is gated on.
+      // The server owns the timer; the Direct Link is just the sponsored
+      // step shown to the visitor.
       const task = await api.unlock({ dropId: drop.id, method: "ad" });
       statusEl.classList.remove("hidden");
-
-      if (hasMonetagReward()) {
-        statusEl.textContent = "Watch the rewarded ad to unlock…";
-        const reward = await runMonetagReward({ ymid: task.taskId });
-        if (!reward.completed) throw new Error("Watch the full ad to unlock the link.");
-      } else if (hasAdsgram() && isTelegramContext()) {
-        statusEl.textContent = "Waiting for the rewarded ad…";
-        const reward = await runAdsgramReward();
-        if (!reward.completed) throw new Error("Finish the rewarded ad to unlock the link.");
-      } else {
-        const link = monetagLink();
-        if (link) window.open(link, "_blank", "noopener");
-        statusEl.textContent = "Complete the sponsored task, then continue.";
-      }
+      const link = monetagLink();
+      if (link) window.open(link, "_blank", "noopener");
+      statusEl.textContent = "Complete the sponsored task, then continue.";
 
       await waitFor(task.waitSeconds ?? 8);
       statusEl.classList.add("hidden");

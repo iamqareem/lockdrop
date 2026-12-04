@@ -2,10 +2,7 @@ import { json } from "../_lib/http.js";
 import { CATEGORY_RULES } from "../_lib/verify/categories.js";
 import { TON_ALLOWED_TOKENS } from "../_lib/ton.js";
 const onRequestGet = async ({ env }) => {
-  const adsgramBlockId = (env.ADSGRAM_BLOCK_ID || "").trim();
   const monetagLink = (env.MONETAG_DIRECT_LINK || "").trim();
-  const monetagZoneId = (env.MONETAG_ZONE_ID || "").trim();
-  const monetagWebsiteZoneId = (env.MONETAG_WEBSITE_ZONE_ID || "").trim();
   return json({
     categories: CATEGORY_RULES.map((rule) => ({
       id: rule.id,
@@ -25,12 +22,7 @@ const onRequestGet = async ({ env }) => {
     /** Per-roadmap GRAM prices the API accepts (e.g. FreeBSD at 3). */
     gramPrices: ["3", "5"],
     tonTokens: Object.keys(TON_ALLOWED_TOKENS),
-    ads: {
-      adsgramBlockId,
-      monetagLink,
-      monetagZoneId,
-      monetagWebsiteZoneId
-    },
+    ads: { monetagLink },
     adminConfigured: Boolean((env.ADMIN_TOKEN || "").trim()),
     features: {
       ai: Boolean(env.AI),

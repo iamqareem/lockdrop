@@ -75,8 +75,7 @@ CREATE TABLE IF NOT EXISTS ad_tasks (
   id TEXT PRIMARY KEY NOT NULL,
   drop_id TEXT NOT NULL,
   earliest_at TEXT NOT NULL,
-  created_at TEXT NOT NULL,
-  verified INTEGER NOT NULL DEFAULT 0
+  created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_ad_tasks_drop ON ad_tasks(drop_id);
 
