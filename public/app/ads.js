@@ -101,14 +101,35 @@ export async function runMonetagReward({ ymid } = {}) {
   }
 }
 
+const ADSGRAM_SDK = "https://sad.adsgram.ai/js/sad.min.js";
+
+/** Adsgram is loaded only when a user asks for a rewarded ad. */
+async function loadAdsgram() {
+  if (window.Adsgram) return;
+  await new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[data-adsgram-sdk="true"]');
+    if (existing) {
+      existing.addEventListener("load", resolve, { once: true });
+      existing.addEventListener("error", reject, { once: true });
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = ADSGRAM_SDK;
+    script.async = true;
+    script.dataset.adsgramSdk = "true";
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+}
+
 /**
  * Runs the Adsgram rewarded video. Resolves to `{ completed, provider }`.
  */
 export async function runAdsgramReward() {
-  if (!hasAdsgram() || !window.Adsgram) {
-    return { completed: false, provider: "none" };
-  }
+  if (!hasAdsgram()) return { completed: false, provider: "none" };
   try {
+    await loadAdsgram();
     const controller = window.Adsgram.init({ blockId: adsgramBlockId() });
     const result = await controller.show();
     return { completed: Boolean(result && result.done), provider: "adsgram" };
