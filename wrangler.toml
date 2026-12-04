@@ -48,7 +48,7 @@ AI_DAILY_BUDGET = "8000"
 # Adsgram rewarded-video block id (Telegram Mini App). Empty until set.
 ADSGRAM_BLOCK_ID = ""
 # Monetag smartlink for sponsored-task unlocks on the web. Empty until set.
-MONETAG_DIRECT_LINK = ""
+MONETAG_DIRECT_LINK = "https://uplcm.com/4/12418718"
 # Monetag rewarded zone (main zone id) for rewarded-video unlocks.
 MONETAG_ZONE_ID = ""
 # Website zone id from Monetag's Website setup (browser rewarded ads).
