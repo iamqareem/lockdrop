@@ -26,6 +26,7 @@ import "./services/admin/index.js";
 import "./services/feed/index.js";
 import "./services/lock/index.js";
 import "./services/payment/index.js";
+import "./services/paths/index.js";
 import "./services/templates/index.js";
 
 export async function boot() {

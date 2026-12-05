@@ -23,6 +23,7 @@ const ROUTES = {
   drop: "drop",
   create: "lock",
   admin: "admin",
+  paths: "paths",
 };
 
 export function parseHash() {
@@ -34,6 +35,11 @@ export function parseHash() {
   if (hash === "#/lock") return { view: "create" };
   if (hash === "#/drops") return { view: "feed" };
   if (hash === "#/admin") return { view: "admin" };
+  if (hash === "#/paths") return { view: "paths" };
+  if (hash.startsWith("#/paths/")) {
+    const pathSlug = hash.slice("#/paths/".length).trim();
+    if (pathSlug) return { view: "paths", pathSlug };
+  }
   // The feed is the front door.
   return { view: "feed" };
 }
@@ -49,11 +55,11 @@ export function render() {
   if (rendering) return;
   rendering = true;
   try {
-    const { view, dropId } = parseHash();
+    const { view, dropId, pathSlug } = parseHash();
     const id = ROUTES[view] ?? ROUTES.feed;
     activate(id);
     const service = getService(id);
-    if (service) service.render(dropId);
+    if (service) service.render(id === "paths" ? pathSlug : dropId);
   } finally {
     rendering = false;
   }

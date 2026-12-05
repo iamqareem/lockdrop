@@ -108,6 +108,7 @@ function topbarHtml(activeView) {
 function bottomNavHtml(activeView) {
   const items = [
     { id: "create", href: "#/lock", label: "Lock a link", icon: "lock" },
+    { id: "paths", href: "#/paths", label: "Learning paths", icon: "paths" },
     { id: "feed", href: "#/", label: "Drops", icon: "drops" },
   ];
 
@@ -118,7 +119,10 @@ function bottomNavHtml(activeView) {
           .map(
             (item) => `
         <a href="${item.href}" class="nav-icon ${
-          activeView === item.id ? "is-active" : ""
+          activeView === item.id ||
+          (item.id === "paths" && document.body.dataset.pathMode === "1")
+            ? "is-active"
+            : ""
         }" aria-label="${escapeHtml(item.label)}">
           ${icon(item.icon, "", 18)}
         </a>`

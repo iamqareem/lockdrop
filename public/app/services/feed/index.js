@@ -78,6 +78,16 @@ bus.on("search:paint", () => {
 bus.on("roadmap:changed", () => {
   if (parseHash().view === "feed") render();
 });
+// The Paths view hands a slug back here; activate it and land on the feed's
+// existing path rail.
+bus.on("paths:open", (slug) => {
+  if (!slug) return;
+  selectRoadmap(slug);
+  feedState.mode = "path";
+  document.body.dataset.pathMode = "1";
+  if (parseHash().view !== "feed") location.hash = "#/";
+  else render();
+});
 
 function cardHtml(drop) {
   const score = Math.max(0, Math.min(100, drop.verdictScore ?? 0));
@@ -144,7 +154,7 @@ function heroHtml() {
       <div class="hero-actions">
         ${
           hasPaths
-            ? `<button type="button" class="btn btn-primary" id="heroPathBtn">Explore a path</button>`
+            ? `<a href="#/paths" class="btn btn-primary">Explore a path</a>`
             : ""
         }
       </div>
@@ -193,29 +203,6 @@ function ctaHtml() {
  * The theme and the wallet live in the top nav panel from tablet upwards,
  * and in the bottom bar on a phone. Either way they are never here.
  */
-function modeHtml() {
-  const paths = roadmaps();
-  if (!paths.length) return "";
-  const current = activeRoadmap();
-  const pathButton = `<button type="button" class="feed-tool${feedState.mode === "path" ? " is-active" : ""}"
-    data-feed-mode="path">Path</button>`;
-  const feedButton = `<button type="button" class="feed-tool${feedState.mode === "feed" ? " is-active" : ""}"
-    data-feed-mode="feed">Drops</button>`;
-  const selector = current
-    ? `<select id="roadmapSelect" class="select roadmap-select" aria-label="Learning path">
-        ${paths
-          .map(
-            (r) =>
-              `<option value="${escapeHtml(r.slug)}"${
-                r.slug === current.slug ? " selected" : ""
-              }>${escapeHtml(r.title)}</option>`
-          )
-          .join("")}
-       </select>`
-    : "";
-  return `<div class="feed-mode">${feedButton}${pathButton}${selector}</div>`;
-}
-
 function toolbarHtml() {
   const active = CATEGORIES.find((c) => c.id === feedState.feedCategory);
   return `
@@ -226,7 +213,6 @@ function toolbarHtml() {
         aria-expanded="${feedState.feedCategoryModalOpen}">
         ${icon("menu", "", 16)}
       </button>
-      ${modeHtml()}
     </div>`;
 }
 
@@ -548,22 +534,6 @@ function wireFeed() {
   // The search service binds the composer input and emits search:changed;
   // the feed only answers by reloading the list.
 
-  document.querySelectorAll("[data-feed-mode]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      feedState.mode = btn.getAttribute("data-feed-mode") || "feed";
-      render();
-    });
-  });
-
-  document.getElementById("roadmapSelect")?.addEventListener("change", (e) => {
-    selectRoadmap(e.target.value);
-  });
-
-  document.getElementById("heroPathBtn")?.addEventListener("click", () => {
-    feedState.mode = "path";
-    render();
-  });
-
   wireRail();
 
   document.getElementById("categoryBtn")?.addEventListener("click", () => {
@@ -621,6 +591,8 @@ function feedBodyHtml() {
 
 async function renderFeed() {
   await loadManifest();
+  document.body.dataset.pathMode =
+    feedState.mode === "path" && parseHash().view === "feed" ? "1" : "0";
   renderShell("feed", feedBodyHtml());
   wireFeed();
   // One binding for the mobile dock, one for the desktop top-bar pill. Both
