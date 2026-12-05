@@ -166,11 +166,12 @@ function heroHtml() {
   return `
     <section class="feed-hero" aria-labelledby="heroTitle">
       <div class="hero-grid" aria-hidden="true"></div>
-      <p class="hero-eyebrow"><span class="hero-eyebrow-dot" aria-hidden="true"></span>Peer-to-peer escrow · TON</p>
-      <h1 class="hero-title" id="heroTitle">Knowledge, sealed and shared.</h1>
+      <p class="hero-eyebrow"><span class="hero-eyebrow-dot" aria-hidden="true"></span>Open-source roadmaps · shared cloud drops</p>
+      <h1 class="hero-title" id="heroTitle">Open source, mapped and shared.</h1>
       <p class="hero-copy">
-        Lock a file or link, let it be verified, and release it when the terms
-        are met — no gatekeeper, no guesswork.
+        Follow guided development roadmaps, then discover verified FOSS files
+        and cloud storage links shared by the community — no gatekeeper,
+        no guesswork.
       </p>
       <div class="hero-actions">
         ${
