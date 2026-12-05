@@ -51,6 +51,7 @@ import {
   stepBadgeHtml,
 } from "../roadmap/index.js";
 import { feedState } from "./state.js";
+import { partitionByKind } from "./content-kind.js";
 
 /** Guards against a slow response landing on top of a newer one. */
 let requestId = 0;
@@ -83,12 +84,16 @@ bus.on("roadmap:changed", () => {
 // existing path rail. The one-shot flag keeps the next render in path mode.
 bus.on("paths:open", (slug) => {
   if (!slug) return;
-  selectRoadmap(slug);
+  const onFeed = parseHash().view === "feed";
+  // Set the hand-off BEFORE selectRoadmap: it emits roadmap:changed, which
+  // renders the feed synchronously when we are already there. Doing it the
+  // other way round lets that render and this one race, and the later one
+  // would drop the visitor back into the chronological feed.
   feedState.mode = "path";
   feedState.pathHandoff = true;
   document.body.dataset.pathMode = "1";
-  if (parseHash().view !== "feed") location.hash = "#/";
-  else render();
+  selectRoadmap(slug);
+  if (!onFeed) location.hash = "#/";
 });
 
 // The logo and every Drops control are an explicit way out of a path. This
@@ -101,13 +106,17 @@ bus.on("feed:home", () => {
   if (parseHash().view === "feed") render();
 });
 
+/** Free for sponsored drops, otherwise the priced token amount. */
+function priceLabel(drop) {
+  return drop.unlockMode === "free_ad" || drop.isAdminAd
+    ? "Free"
+    : formatPrice(drop.price, drop.tokenSymbol);
+}
+
 function cardHtml(drop) {
   const score = Math.max(0, Math.min(100, drop.verdictScore ?? 0));
   const slug = verdictSlug(drop.verdict);
-  const price =
-    drop.unlockMode === "free_ad" || drop.isAdminAd
-      ? "Free"
-      : formatPrice(drop.price, drop.tokenSymbol);
+  const price = priceLabel(drop);
 
   return `
     <div class="card">
@@ -288,6 +297,107 @@ function skeletonsHtml() {
     .join("")}</div>`;
 }
 
+/* ------------------------------------------------------------- stop points */
+
+/** The two places a stop can land: after card 8 and after card 24. */
+const STOP_AFTER = [8, 24];
+
+/** One horizontal, snap-scrolling section between two grids of drops. */
+function stopHtml({ id, kicker, title, action = "", cards }) {
+  return `
+    <section class="feed-stop" id="${id}" aria-labelledby="${id}-title">
+      <header class="feed-stop-head">
+        <div>
+          <p class="feed-stop-kicker mono">${escapeHtml(kicker)}</p>
+          <h2 class="feed-stop-title" id="${id}-title">${escapeHtml(title)}</h2>
+        </div>
+        ${action}
+      </header>
+      <div class="feed-rail">${cards}</div>
+    </section>`;
+}
+
+/** Learning material: the static path catalog, as a swipeable rail. */
+function learningStopHtml() {
+  const paths = roadmaps();
+  if (!paths.length) return "";
+  const cards = paths
+    .map((r) => {
+      const steps = r.steps?.length ?? 0;
+      return `
+        <div class="rail-item">
+          <button type="button" class="paths-card" data-open-path="${escapeHtml(r.slug)}">
+            <span class="paths-card-top">
+              <span class="paths-card-icon">${icon("paths", "", 16)}</span>
+              <span class="paths-card-count mono">${steps} ${steps === 1 ? "step" : "steps"}</span>
+            </span>
+            <span class="paths-card-title">${escapeHtml(r.title)}</span>
+            <span class="paths-card-summary">${escapeHtml(r.summary || "")}</span>
+            <span class="paths-card-action">Open path ${icon("arrowRight", "", 13)}</span>
+          </button>
+        </div>`;
+    })
+    .join("");
+  return stopHtml({
+    id: "feedStopLearning",
+    kicker: "Learning material",
+    title: "Keep learning",
+    action: `<button type="button" class="feed-stop-link" data-open-paths>All paths ${icon("arrowRight", "", 12)}</button>`,
+    cards,
+  });
+}
+
+/** Standalone files and links. Hidden entirely when there are none. */
+function resourceStopHtml(standalone) {
+  if (!standalone.length) return "";
+  const cards = standalone
+    .map(
+      (drop) => `
+        <div class="rail-item">
+          <button type="button" class="paths-card" data-open-drop="${escapeHtml(drop.id)}">
+            <span class="paths-card-top">
+              <span class="paths-card-icon">${brandMark(drop.categoryId, "brand-mark", 16)}</span>
+              <span class="paths-card-count mono">${escapeHtml(priceLabel(drop))}</span>
+            </span>
+            <span class="paths-card-title">${escapeHtml(drop.title)}</span>
+            <span class="paths-card-summary">${escapeHtml(drop.summary || "")}</span>
+            <span class="paths-card-action">View drop ${icon("arrowRight", "", 13)}</span>
+          </button>
+        </div>`
+    )
+    .join("");
+  return stopHtml({
+    id: "feedStopFiles",
+    kicker: "Files & links",
+    title: "Standalone drops",
+    cards,
+  });
+}
+
+/** Chunks the grid around the stops; every chunk is its own grid. */
+function gridWithStopsHtml(drops, learning, resources) {
+  const blocks = [];
+  let chunk = [];
+  const flush = () => {
+    if (!chunk.length) return;
+    blocks.push(`<div class="feed">${chunk.join("")}</div>`);
+    chunk = [];
+  };
+  drops.forEach((drop, i) => {
+    chunk.push(cardHtml(drop));
+    if (i === STOP_AFTER[0] - 1 && learning) {
+      flush();
+      blocks.push(learning);
+    }
+    if (i === STOP_AFTER[1] - 1 && resources) {
+      flush();
+      blocks.push(resources);
+    }
+  });
+  flush();
+  return blocks.join("");
+}
+
 function listHtml() {
   if (feedState.mode === "path") {
     const roadmap = activeRoadmap();
@@ -325,7 +435,16 @@ function listHtml() {
     return `<div class="panel empty">${message}</div>`;
   }
 
-  const cards = `<div class="feed">${feedState.drops.map(cardHtml).join("")}</div>`;
+  // Stops belong to the unfiltered chronological feed. Search, a category
+  // filter and path mode each have their own shape and stay uninterrupted.
+  const quiet =
+    feedState.mode === "feed" &&
+    !feedState.feedCategory &&
+    !searchState.searchQuery.trim();
+  const learning = quiet ? learningStopHtml() : "";
+  const standalone = quiet ? partitionByKind(feedState.drops).resources : [];
+  const resources = quiet ? resourceStopHtml(standalone) : "";
+  const cards = gridWithStopsHtml(feedState.drops, learning, resources);
   if (!feedState.feedHasMore) return cards;
   return `${cards}
     <div class="feed-more">
@@ -344,6 +463,24 @@ function paintFeed() {
     searchState.searchStatus === "searching" || feedState.feedBusy
   );
   document.getElementById("loadMoreBtn")?.addEventListener("click", loadMore);
+
+  // The stop rails are painted with the list, so their controls are bound
+  // here too. They only speak to the bus or the router, never to the feed.
+  slot.querySelectorAll("[data-open-path]").forEach((btn) => {
+    btn.addEventListener("click", () =>
+      bus.emit("paths:open", btn.getAttribute("data-open-path"))
+    );
+  });
+  slot.querySelectorAll("[data-open-drop]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      location.hash = `#/drop/${btn.getAttribute("data-open-drop")}`;
+    });
+  });
+  slot.querySelectorAll("[data-open-paths]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      location.hash = "#/paths";
+    });
+  });
 }
 
 /**
