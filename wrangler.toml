@@ -52,7 +52,7 @@ MONETAG_DIRECT_LINK = "https://uplcm.com/4/12418718"
 #   TURSO_DATABASE_URL     libsql://lockdrop-xxxx.turso.io
 #   TURSO_AUTH_TOKEN       Turso bearer token
 #   LOCKDROP_MASTER_KEY    64 hex characters (32 bytes)
-#   ADMIN_TOKEN            admin bearer token
+#   ADMIN_KEY              PBKDF2-derived admin key (see scripts/admin-key.mjs)
 #   TON_WALLET_ADDRESS     TON address that receives GRAM / USDT / USDC payments
 #   TONAPI_TOKEN           optional TonAPI key for higher verification rate limits
 #   OPENROUTER_API_KEY     optional fallback judge

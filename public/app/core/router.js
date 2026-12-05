@@ -34,7 +34,7 @@ export function parseHash() {
   }
   if (hash === "#/lock") return { view: "create" };
   if (hash === "#/drops") return { view: "feed" };
-  if (hash === "#/admin") return { view: "admin" };
+  if (hash === "#/kamuzi") return { view: "admin" };
   if (hash === "#/paths") return { view: "paths" };
   if (hash.startsWith("#/paths/")) {
     const pathSlug = hash.slice("#/paths/".length).trim();

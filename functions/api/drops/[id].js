@@ -32,7 +32,7 @@ const onRequestDelete = async ({
       retryAfter: limit.retryAfter
     });
   }
-  if (!isAdmin(request, env)) {
+  if (!(await isAdmin(request, env))) {
     return fail("Admin authorisation required.", 401);
   }
   const id = (params.id || "").trim();

@@ -44,7 +44,7 @@ const onRequestGet = async ({ env }) => {
     gramPrices: ["3", "5"],
     tonTokens: Object.keys(TON_ALLOWED_TOKENS),
     ads: { monetagLink },
-    adminConfigured: Boolean((env.ADMIN_TOKEN || "").trim()),
+    adminConfigured: Boolean((env.ADMIN_KEY || "").trim()),
     features: {
       ai: Boolean(env.AI),
       openrouter: Boolean((env.OPENROUTER_API_KEY || "").trim())

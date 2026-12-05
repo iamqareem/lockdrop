@@ -20,7 +20,7 @@ let inFlight = null;
 let searchTimer = null;
 
 // The shell emits this from any route. Listen permanently so tapping search
-// on #/lock or #/admin still opens the composer on arrival at the feed.
+// on #/lock or #/kamuzi still opens the composer on arrival at the feed.
 bus.on("search:open", () => {
   searchState.searchOpen = true;
 });

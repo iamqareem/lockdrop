@@ -1,20 +1,17 @@
 import { clientIp } from "./http.js";
-function timingSafeEqual(a, b) {
-  const len = Math.max(a.length, b.length);
-  let diff = a.length ^ b.length;
-  for (let i = 0; i < len; i += 1) {
-    diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
-  }
-  return diff === 0;
+import { verifySession } from "./admin-auth.js";
+
+/**
+ * Admin authorisation is a signed, short-lived session issued after a
+ * challenge-response exchange. The passphrase and its derived key are never
+ * sent with ordinary API calls.
+ */
+async function isAdmin(request, env) {
+  const session = request.headers.get("x-admin-session") || "";
+  if (!session) return false;
+  return verifySession(env, session);
 }
-function isAdmin(request, env) {
-  const expected = (env.ADMIN_TOKEN || "").trim();
-  if (!expected) return false;
-  const header = request.headers.get("x-admin-token") || "";
-  const bearer = request.headers.get("authorization") || "";
-  const token = header || (bearer.startsWith("Bearer ") ? bearer.slice(7) : "");
-  return token.length > 0 && timingSafeEqual(token, expected);
-}
+
 const buckets = /* @__PURE__ */ new Map();
 function rateLimit(request, env, bucket, limit, windowMs) {
   const key = `${bucket}:${clientIp(request)}`;
@@ -42,6 +39,5 @@ function pruneBuckets(now = Date.now()) {
 export {
   isAdmin,
   pruneBuckets,
-  rateLimit,
-  timingSafeEqual
+  rateLimit
 };

@@ -1,9 +1,10 @@
 /**
  * Admin service.
  *
- * The old build compared the entered PIN against values hard-coded in the
- * client bundle, which made it public. The token is now a server-side secret
- * and every privileged call is authorised on the backend.
+ * The old build compared an entered PIN against hard-coded values, which
+ * made it public. Now the passphrase is proved against a one-time challenge;
+ * only a short-lived signed session is kept, and every privileged call is
+ * authorised on the server.
  *
  * This service owns its state (`./state.js`), its markup and its API calls.
  * Nothing outside imports it except the composition root, which only wires
@@ -17,17 +18,18 @@ import { brandMark, icon } from "../../icons.js";
 import { CATEGORIES } from "../../categories.js";
 import { escapeHtml, timeAgo, formatPrice, verdictClass } from "../../util.js";
 import { loadManifest, roadmaps } from "../roadmap/index.js";
-import { adminState, setAdminToken } from "./state.js";
+import { deriveAdminKey, adminProof } from "../../admin-crypto.js";
+import { adminState, setAdminSession, clearAdminSession } from "./state.js";
 
 /** Probe once per page load; sessionStorage alone is not proof of access. */
 let sessionChecked = false;
 
 const TOKENS = ["GRAM", "USDT", "USDC"];
 
-async function probeToken(token) {
+async function probeSession(session) {
   try {
     const res = await fetch("/api/admin/check", {
-      headers: { "x-admin-token": token },
+      headers: { "x-admin-session": session },
     });
     return res.ok;
   } catch {
@@ -36,7 +38,7 @@ async function probeToken(token) {
 }
 
 function isAuthError(err) {
-  return /authoris|authoriz|401|token/i.test(err instanceof Error ? err.message : "");
+  return /authoris|authoriz|401|passphrase|session/i.test(err instanceof Error ? err.message : "");
 }
 
 function loginHtml() {
@@ -45,14 +47,14 @@ function loginHtml() {
       <div>
         <h1 class="panel-title">Admin access</h1>
         <p class="muted tiny admin-note">
-          Enter the admin token to manage platform drops and path pricing.
-          The token is a Cloudflare secret, checked on the server.
+          Enter the admin passphrase to manage platform drops and path pricing.
+          It is proved against a one-time challenge and is never stored here.
         </p>
       </div>
       <form id="adminLoginForm" class="stack-sm">
-        <input id="adminTokenInput" type="password" required placeholder="Admin token"
+        <input id="adminPassphraseInput" type="password" required placeholder="Admin passphrase"
           class="input mono" autocomplete="current-password" />
-        <div id="adminLoginError" class="alert alert-error hidden">That token was rejected.</div>
+        <div id="adminLoginError" class="alert alert-error hidden">That passphrase was rejected.</div>
         <button type="submit" class="btn btn-primary btn-block">Open the dashboard</button>
       </form>
     </div>`;
@@ -292,23 +294,29 @@ function dashboardHtml(drops, pricing, catalog) {
 }
 
 async function renderAdmin() {
-  if (adminState.token && !sessionChecked) {
+  if (adminState.session && !sessionChecked) {
     sessionChecked = true;
-    if (!(await probeToken(adminState.token))) setAdminToken("");
+    if (!(await probeSession(adminState.session))) clearAdminSession();
   }
 
   if (!adminState.unlocked) {
     renderShell("admin", loginHtml());
     document.getElementById("adminLoginForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const token = document.getElementById("adminTokenInput").value.trim();
+      const passphrase = document.getElementById("adminPassphraseInput").value;
       const btn = e.currentTarget.querySelector('button[type="submit"]');
       if (btn) btn.disabled = true;
-      if (await probeToken(token)) {
+      try {
+        // Derive locally, prove against a one-time nonce, then keep only the
+        // signed session the server returns.
+        const key = await deriveAdminKey(passphrase);
+        const challenge = await api.adminChallenge();
+        const proof = await adminProof(key, challenge.nonce);
+        const result = await api.adminLogin({ nonce: challenge.nonce, proof });
         sessionChecked = true;
-        setAdminToken(token);
+        setAdminSession(result.session, result.expiresAt);
         await renderAdmin();
-      } else {
+      } catch {
         document.getElementById("adminLoginError")?.classList.remove("hidden");
         if (btn) btn.disabled = false;
       }
@@ -322,7 +330,7 @@ async function renderAdmin() {
   await Promise.all([refreshAdminTable(), refreshPricing()]);
 
   document.getElementById("adminLogoutBtn")?.addEventListener("click", () => {
-    setAdminToken("");
+    clearAdminSession();
     sessionChecked = false;
     void renderAdmin();
   });
@@ -356,7 +364,7 @@ async function renderAdmin() {
     const btn = e.currentTarget.querySelector('button[type="submit"]');
     if (btn) btn.disabled = true;
     try {
-      await api.adminCreateDrop(payload, adminState.token);
+      await api.adminCreateDrop(payload, adminState.session);
       document.getElementById("adminAdForm").reset();
       if (adStep) adStep.innerHTML = stepOptions(null);
       await refreshAdminTable();
@@ -376,7 +384,7 @@ async function renderAdmin() {
       if (!window.confirm("Delete this drop? Its sealed link will be lost.")) return;
       btn.disabled = true;
       try {
-        await api.adminDeleteDrop(id, adminState.token);
+        await api.adminDeleteDrop(id, adminState.session);
         adminState.drops = adminState.drops.filter((d) => d.id !== id);
         await refreshAdminTable();
       } catch (err) {
@@ -395,7 +403,7 @@ async function renderAdmin() {
 }
 
 function lockOut() {
-  setAdminToken("");
+  clearAdminSession();
   sessionChecked = false;
   void renderAdmin();
 }
@@ -425,7 +433,7 @@ function bindPricing() {
       if (!slug || !tokenSymbol || !price) return;
       btn.disabled = true;
       try {
-        await api.adminSetPricing({ roadmapSlug: slug, tokenSymbol, price }, adminState.token);
+        await api.adminSetPricing({ roadmapSlug: slug, tokenSymbol, price }, adminState.session);
         await refreshPricing();
       } catch (err) {
         if (isAuthError(err)) return lockOut();
@@ -441,7 +449,7 @@ function bindPricing() {
       if (!slug || !window.confirm(`Remove the whole-path price for ${slug}?`)) return;
       btn.disabled = true;
       try {
-        await api.adminDeletePricing(slug, adminState.token);
+        await api.adminDeletePricing(slug, adminState.session);
         await refreshPricing();
       } catch (err) {
         if (isAuthError(err)) return lockOut();
@@ -465,7 +473,7 @@ async function refreshAdminTable() {
 
 async function refreshPricing() {
   try {
-    const result = await api.adminListPricing(adminState.token);
+    const result = await api.adminListPricing(adminState.session);
     adminState.pricing = result.pricing ?? [];
   } catch (err) {
     if (isAuthError(err)) return lockOut();

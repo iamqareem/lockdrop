@@ -17,7 +17,7 @@ export const onRequestGet = async ({ request, env }) => {
     });
   }
 
-  if (!isAdmin(request, env)) {
+  if (!(await isAdmin(request, env))) {
     return fail("Admin authorisation required.", 401);
   }
   return json({ ok: true });

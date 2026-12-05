@@ -1,41 +1,60 @@
 /**
  * Admin service state.
  *
- * Owned by the admin service alone: the token, the unlocked flag and the
- * service's own copy of the drop list. The list used to live in the shared
- * store as `state.drops`, where it silently collided with the feed's — the
- * feed would repaint the dashboard's rows and the dashboard would repaint
- * the feed's, depending on which rendered last.
+ * Owned by the admin service alone. Only an opaque, short-lived session is
+ * stored in sessionStorage — never the passphrase or its derived key.
  */
-const STORAGE_KEY = "lockdrop_admin_token";
+const STORAGE_KEY = "lockdrop_admin_session";
 
 /** sessionStorage is unavailable in some embedded WebViews. */
-function readToken() {
+function readSession() {
   try {
-    return sessionStorage.getItem(STORAGE_KEY) || "";
+    const raw = sessionStorage.getItem(STORAGE_KEY) || "";
+    if (!raw) return null;
+    const saved = JSON.parse(raw);
+    const expiresAt = Number(saved.expiresAt);
+    if (!saved.session || !expiresAt || expiresAt <= Date.now()) {
+      sessionStorage.removeItem(STORAGE_KEY);
+      return null;
+    }
+    return { session: String(saved.session), expiresAt };
   } catch {
-    return "";
+    return null;
   }
 }
 
+const restored = readSession();
+
 export const adminState = {
-  /** The token, kept in sessionStorage so a refresh does not log you out. */
-  token: readToken(),
-  /** Restored from sessionStorage, then re-probed on the first render. */
-  unlocked: Boolean(readToken()),
+  /** Signed session issued after challenge-response. */
+  session: restored?.session ?? "",
+  sessionUntil: restored?.expiresAt ?? 0,
+  /** Restored from storage, then re-probed on the first render. */
+  unlocked: Boolean(restored),
   /** The admin service's own list of drops, independent of the feed's. */
   drops: [],
   /** Whole-roadmap prices, owned by this service. */
   pricing: [],
 };
 
-export function setAdminToken(token) {
-  adminState.token = token;
-  adminState.unlocked = Boolean(token);
+export function setAdminSession(session, expiresAt) {
+  adminState.session = String(session || "");
+  adminState.sessionUntil = Number(expiresAt) || 0;
+  adminState.unlocked = Boolean(adminState.session && adminState.sessionUntil > Date.now());
   try {
-    if (token) sessionStorage.setItem(STORAGE_KEY, token);
-    else sessionStorage.removeItem(STORAGE_KEY);
+    if (adminState.unlocked) {
+      sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ session: adminState.session, expiresAt: adminState.sessionUntil })
+      );
+    } else {
+      sessionStorage.removeItem(STORAGE_KEY);
+    }
   } catch {
-    /* the admin token is session-only; losing persistence is acceptable */
+    /* a lost session only means logging in again */
   }
+}
+
+export function clearAdminSession() {
+  setAdminSession("", 0);
 }

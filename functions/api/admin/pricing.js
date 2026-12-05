@@ -34,7 +34,7 @@ function normalise(body) {
 const onRequestGet = async ({ request, env }) => {
   const limit = rateLimit(request, env, "admin-pricing-read", 60, 10 * 60 * 1000);
   if (!limit.ok) return fail("Too many requests. Try again later.", 429);
-  if (!isAdmin(request, env)) return fail("Admin authorisation required.", 401);
+  if (!(await isAdmin(request, env))) return fail("Admin authorisation required.", 401);
   try {
     const rows = await query(
       env,
@@ -57,7 +57,7 @@ const onRequestGet = async ({ request, env }) => {
 const onRequestPost = async ({ request, env }) => {
   const limit = rateLimit(request, env, "admin-pricing", 30, 60 * 60 * 1000);
   if (!limit.ok) return fail("Too many price changes. Try again later.", 429);
-  if (!isAdmin(request, env)) return fail("Admin authorisation required.", 401);
+  if (!(await isAdmin(request, env))) return fail("Admin authorisation required.", 401);
 
   const body = await readJson(request);
   const values = normalise(body);
@@ -85,7 +85,7 @@ const onRequestPost = async ({ request, env }) => {
 const onRequestDelete = async ({ request, env }) => {
   const limit = rateLimit(request, env, "admin-pricing", 30, 60 * 60 * 1000);
   if (!limit.ok) return fail("Too many price changes. Try again later.", 429);
-  if (!isAdmin(request, env)) return fail("Admin authorisation required.", 401);
+  if (!(await isAdmin(request, env))) return fail("Admin authorisation required.", 401);
 
   const url = new URL(request.url);
   const slug = String(url.searchParams.get("roadmapSlug") || "").trim();

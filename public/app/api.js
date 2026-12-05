@@ -69,34 +69,39 @@ export const api = {
 
   unlock: (body) => request("/unlock", { method: "POST", body }),
 
-  adminCreateDrop: (body, token) =>
+  adminChallenge: () => request("/admin/challenge"),
+
+  adminLogin: (body) =>
+    request("/admin/login", { method: "POST", body }),
+
+  adminCreateDrop: (body, session) =>
     request("/admin/drops", {
       method: "POST",
       body,
-      headers: { "x-admin-token": token },
+      headers: { "x-admin-session": session },
     }),
 
-  adminDeleteDrop: (id, token) =>
+  adminDeleteDrop: (id, session) =>
     request(`/drops/${encodeURIComponent(id)}`, {
       method: "DELETE",
-      headers: { "x-admin-token": token },
+      headers: { "x-admin-session": session },
     }),
 
-  adminListPricing: (token) =>
+  adminListPricing: (session) =>
     request("/admin/pricing", {
-      headers: { "x-admin-token": token },
+      headers: { "x-admin-session": session },
     }),
 
-  adminSetPricing: (body, token) =>
+  adminSetPricing: (body, session) =>
     request("/admin/pricing", {
       method: "POST",
       body,
-      headers: { "x-admin-token": token },
+      headers: { "x-admin-session": session },
     }),
 
-  adminDeletePricing: (slug, token) =>
+  adminDeletePricing: (slug, session) =>
     request(`/admin/pricing?roadmapSlug=${encodeURIComponent(slug)}`, {
       method: "DELETE",
-      headers: { "x-admin-token": token },
+      headers: { "x-admin-session": session },
     }),
 };
