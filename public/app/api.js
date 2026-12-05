@@ -81,4 +81,22 @@ export const api = {
       method: "DELETE",
       headers: { "x-admin-token": token },
     }),
+
+  adminListPricing: (token) =>
+    request("/admin/pricing", {
+      headers: { "x-admin-token": token },
+    }),
+
+  adminSetPricing: (body, token) =>
+    request("/admin/pricing", {
+      method: "POST",
+      body,
+      headers: { "x-admin-token": token },
+    }),
+
+  adminDeletePricing: (slug, token) =>
+    request(`/admin/pricing?roadmapSlug=${encodeURIComponent(slug)}`, {
+      method: "DELETE",
+      headers: { "x-admin-token": token },
+    }),
 };

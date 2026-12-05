@@ -45,6 +45,31 @@ const onRequestPost = async ({ request, env }) => {
   if (!drop) return fail("Drop not found.", 404);
   if (drop.status !== "active") return fail("This drop is no longer available.", 410);
   const isFree = drop.unlock_mode === "free_ad" || Boolean(drop.is_admin_ad);
+  /*
+   * A whole-roadmap payment is recorded once under a sentinel drop id. Any
+   * step of that roadmap can then be opened without a second payment.
+   */
+  const roadmapSlug = String(drop.roadmap_slug || "").trim();
+  const passSubject = roadmapSlug ? `roadmap:${roadmapSlug}` : "";
+  let passRule = null;
+  if (passSubject && !isFree) {
+    try {
+      const rows = await query(
+        env,
+        "SELECT token_symbol, price FROM roadmap_pricing WHERE roadmap_slug = ? LIMIT 1",
+        [roadmapSlug]
+      );
+      if (rows[0]) {
+        passRule = {
+          token: String(rows[0].token_symbol),
+          price: String(rows[0].price),
+        };
+      }
+    } catch {
+      /* no pricing table yet — per-drop payment still works */
+    }
+  }
+  const scope = body?.scope === "roadmap" ? "roadmap" : "drop";
   const method = body?.method;
   const taskId = (body?.taskId || "").trim();
   // A sponsored task is the whole unlock for a free drop, and the documented
@@ -55,6 +80,24 @@ const onRequestPost = async ({ request, env }) => {
     return fail("This drop does not offer a sponsored unlock. Pay to unlock it.", 400);
   }
   if (!isFree && !wantsAd) {
+    // Already covered by a roadmap pass? Open the drop without another pay.
+    if (scope === "drop" && passSubject) {
+      const passes = await query(
+        env,
+        "SELECT id FROM unlocks WHERE drop_id = ? LIMIT 1",
+        [passSubject]
+      );
+      if (passes.length) {
+        let passUrl;
+        try {
+          passUrl = await unseal(env, drop.id, drop.ciphertext, drop.iv);
+        } catch {
+          return fail("The stored link could not be decrypted.", 500);
+        }
+        return json({ url: passUrl, method: "roadmap", scope: "roadmap" });
+      }
+    }
+
     const reference = (body?.txHash || "").trim();
     if (!reference) return fail("A payment reference is required.");
     const existing = await query(
@@ -63,10 +106,20 @@ const onRequestPost = async ({ request, env }) => {
       [reference]
     );
     if (existing.length) return fail("This payment has already been used.", 409);
+
+    let subject = drop.id;
+    let token = drop.token_symbol;
+    let amount = drop.price;
+    if (scope === "roadmap") {
+      if (!passRule) return fail("This path has no whole-path price.", 400);
+      subject = passSubject;
+      token = passRule.token;
+      amount = passRule.price;
+    }
     const payment = await verifyTonPayment(env, {
-      dropId: drop.id,
-      token: drop.token_symbol,
-      amount: drop.price
+      dropId: subject,
+      token,
+      amount
     });
     if (!payment.ok) {
       return json({ error: payment.reason, verified: false }, 402);
@@ -80,9 +133,16 @@ const onRequestPost = async ({ request, env }) => {
     await execute(
       env,
       "INSERT INTO unlocks (id, drop_id, buyer, tx_hash, method, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-      [generateId(), drop.id, "", reference, "ton", (/* @__PURE__ */ new Date()).toISOString()]
+      [
+        generateId(),
+        subject,
+        "",
+        reference,
+        scope === "roadmap" ? "ton-roadmap" : "ton",
+        (/* @__PURE__ */ new Date()).toISOString()
+      ]
     ).catch(() => void 0);
-    return json({ url: url2, method: "ton", txHash: reference });
+    return json({ url: url2, method: "ton", txHash: reference, scope });
   }
   if (!wantsAd) {
     return fail("Start the sponsored task before unlocking.", 428);

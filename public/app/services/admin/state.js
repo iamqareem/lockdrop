@@ -21,10 +21,12 @@ function readToken() {
 export const adminState = {
   /** The token, kept in sessionStorage so a refresh does not log you out. */
   token: readToken(),
-  /** True once the token has been accepted by the server this session. */
-  unlocked: false,
+  /** Restored from sessionStorage, then re-probed on the first render. */
+  unlocked: Boolean(readToken()),
   /** The admin service's own list of drops, independent of the feed's. */
   drops: [],
+  /** Whole-roadmap prices, owned by this service. */
+  pricing: [],
 };
 
 export function setAdminToken(token) {

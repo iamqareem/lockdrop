@@ -9,6 +9,7 @@
  */
 import { getDrop } from "../../drops.js";
 import { api } from "../../api.js";
+import { getConfig } from "../../config.js";
 import { renderShell } from "../../core/shell.js";
 import { bus } from "../../core/bus.js";
 import { defineService } from "../../core/service.js";
@@ -28,6 +29,10 @@ import { paymentState } from "./state.js";
 function detailHtml(drop) {
   const isFree = drop.unlockMode === "free_ad" || drop.isAdminAd;
   const category = CATEGORY_BY_ID.get(drop.categoryId);
+  const pass =
+    !isFree && drop.roadmapSlug
+      ? getConfig().roadmapPrices?.[drop.roadmapSlug] ?? null
+      : null;
 
   return `
     <div class="narrow stack">
@@ -85,6 +90,13 @@ function detailHtml(drop) {
           <div class="kv"><dt>Price</dt><dd>${escapeHtml(
             formatPrice(drop.price, drop.tokenSymbol)
           )}</dd></div>
+          ${
+            pass
+              ? `<div class="kv"><dt>Whole path</dt><dd>${escapeHtml(
+                  formatPrice(pass.price, pass.tokenSymbol)
+                )}</dd></div>`
+              : ""
+          }
           <div class="kv"><dt>Seller</dt><dd>${escapeHtml(
             shortAddress(drop.sellerWallet)
           )}</dd></div>
@@ -99,6 +111,17 @@ function detailHtml(drop) {
               : `<button id="payBtn" type="button" class="btn btn-primary btn-block">
                    Pay ${escapeHtml(drop.price)} ${escapeHtml(drop.tokenSymbol)} &amp; unlock
                  </button>`
+          }
+
+          ${
+            pass
+              ? `<button id="pathPayBtn" type="button" class="btn btn-secondary btn-block">
+                   Pay ${escapeHtml(pass.price)} ${escapeHtml(pass.tokenSymbol)} &amp; unlock whole path
+                 </button>
+                 <p class="tiny muted path-pass-note">
+                   One payment covers every drop in this learning path.
+                 </p>`
+              : ""
           }
 
           ${
@@ -288,21 +311,24 @@ async function renderDropView(dropId) {
 
   /* -------------------------------------------------------------- payment */
 
-  document.getElementById("payBtn")?.addEventListener("click", async () => {
+  /* One payment flow, two subjects: this drop, or the whole learning path. */
+  async function payAndUnlock({ buttonId, token, price, subject, scope }) {
+    const btn = document.getElementById(buttonId);
+    if (!btn) return;
     clearError();
-    const btn = document.getElementById("payBtn");
     btn.disabled = true;
     statusEl.classList.remove("hidden");
 
     try {
-      const token = String(drop.tokenSymbol || "GRAM").toUpperCase();
-      if (!TON_TOKENS[token]) {
+      const symbol = String(token || "GRAM").toUpperCase();
+      if (!TON_TOKENS[symbol]) {
         throw new Error("Only GRAM, USDT and USDC payments are accepted.");
       }
       const reference = await sendTonPayment({
-        token,
-        price: drop.price,
-        dropId: drop.id,
+        token: symbol,
+        price,
+        // The server matches this string against the on-chain memo.
+        dropId: subject,
         onStatus: (message) => {
           statusEl.textContent = message;
         },
@@ -317,7 +343,11 @@ async function renderDropView(dropId) {
           statusEl.textContent = `Waiting for TON confirmation… (${attempt + 1}/8)`;
         }
         try {
-          const result = await api.unlock({ dropId: drop.id, txHash: reference });
+          const result = await api.unlock({
+            dropId: drop.id,
+            txHash: reference,
+            scope,
+          });
           reveal(result.url);
           unlocked = true;
         } catch (err) {
@@ -330,8 +360,30 @@ async function renderDropView(dropId) {
     } catch (err) {
       showError(err instanceof Error ? err.message : "The payment failed.");
       statusEl.classList.add("hidden");
+    } finally {
       btn.disabled = false;
     }
+  }
+
+  document.getElementById("payBtn")?.addEventListener("click", () => {
+    void payAndUnlock({
+      buttonId: "payBtn",
+      token: drop.tokenSymbol,
+      price: drop.price,
+      subject: drop.id,
+      scope: "drop",
+    });
+  });
+
+  document.getElementById("pathPayBtn")?.addEventListener("click", () => {
+    if (!pass) return;
+    void payAndUnlock({
+      buttonId: "pathPayBtn",
+      token: pass.tokenSymbol,
+      price: pass.price,
+      subject: `roadmap:${drop.roadmapSlug}`,
+      scope: "roadmap",
+    });
   });
 
   document.getElementById("verifyTxForm")?.addEventListener("submit", async (e) => {

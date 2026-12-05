@@ -1,9 +1,30 @@
 import { json } from "../_lib/http.js";
+import { query } from "../_lib/turso.js";
 import { CATEGORY_RULES } from "../_lib/verify/categories.js";
 import { TON_ALLOWED_TOKENS } from "../_lib/ton.js";
 const onRequestGet = async ({ env }) => {
   const monetagLink = (env.MONETAG_DIRECT_LINK || "").trim();
+  /*
+   * Optional whole-roadmap prices. The table is admin-managed; a missing
+   * table or a dead database must never take the rest of the config down.
+   */
+  const roadmapPrices = {};
+  try {
+    const rows = await query(
+      env,
+      "SELECT roadmap_slug, token_symbol, price FROM roadmap_pricing"
+    );
+    for (const row of rows) {
+      roadmapPrices[String(row.roadmap_slug)] = {
+        tokenSymbol: String(row.token_symbol),
+        price: String(row.price),
+      };
+    }
+  } catch {
+    /* no path pricing configured yet */
+  }
   return json({
+    roadmapPrices,
     categories: CATEGORY_RULES.map((rule) => ({
       id: rule.id,
       label: rule.label,

@@ -70,6 +70,16 @@ CREATE TABLE IF NOT EXISTS unlocks (
 );
 CREATE INDEX IF NOT EXISTS idx_unlocks_drop ON unlocks(drop_id);
 
+-- One optional bundle price per roadmap. A single TON payment with the
+-- comment "roadmap:<slug>" unlocks every drop attached to that path.
+CREATE TABLE IF NOT EXISTS roadmap_pricing (
+  roadmap_slug TEXT PRIMARY KEY NOT NULL,
+  token_symbol TEXT NOT NULL,
+  price TEXT NOT NULL,
+  unlock_mode TEXT NOT NULL DEFAULT 'paid_pure',
+  updated_at TEXT NOT NULL
+);
+
 -- Sponsored-task gates for free drops.
 CREATE TABLE IF NOT EXISTS ad_tasks (
   id TEXT PRIMARY KEY NOT NULL,
