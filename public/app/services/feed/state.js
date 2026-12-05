@@ -21,4 +21,6 @@ export const feedState = {
   categoryCounts: null,
   /** "feed" (chronological) or "path" (learning roadmap order). */
   mode: "feed",
+  /** One-shot: the Paths view is handing over a selection on this render. */
+  pathHandoff: false,
 };

@@ -14,6 +14,7 @@
  * search — never the other way around.
  */
 import { listDrops, countByCategory } from "../../drops.js";
+import { state } from "../../state.js";
 import { defineService } from "../../core/service.js";
 import { renderShell } from "../../core/shell.js";
 import { brandMark, icon } from "../../icons.js";
@@ -79,14 +80,25 @@ bus.on("roadmap:changed", () => {
   if (parseHash().view === "feed") render();
 });
 // The Paths view hands a slug back here; activate it and land on the feed's
-// existing path rail.
+// existing path rail. The one-shot flag keeps the next render in path mode.
 bus.on("paths:open", (slug) => {
   if (!slug) return;
   selectRoadmap(slug);
   feedState.mode = "path";
+  feedState.pathHandoff = true;
   document.body.dataset.pathMode = "1";
   if (parseHash().view !== "feed") location.hash = "#/";
   else render();
+});
+
+// The logo and every Drops control are an explicit way out of a path. This
+// also covers a click on Drops while the hash is already #/, where no
+// hashchange would otherwise fire to repaint the feed.
+bus.on("feed:home", () => {
+  feedState.mode = "feed";
+  feedState.pathHandoff = false;
+  document.body.dataset.pathMode = "0";
+  if (parseHash().view === "feed") render();
 });
 
 function cardHtml(drop) {
@@ -212,6 +224,10 @@ function toolbarHtml() {
         aria-label="${active ? `Category: ${escapeHtml(active.label)}` : "Choose a category"}"
         aria-expanded="${feedState.feedCategoryModalOpen}">
         ${icon("menu", "", 16)}
+      </button>
+      <button type="button" class="feed-tool theme-tool" data-theme-toggle
+        aria-label="Toggle theme">
+        ${state.isDarkMode ? icon("sun", "", 16) : icon("moon", "", 16)}
       </button>
     </div>`;
 }
@@ -591,8 +607,12 @@ function feedBodyHtml() {
 
 async function renderFeed() {
   await loadManifest();
+  // Any ordinary arrival at the feed is the chronological feed. Only the
+  // one-shot hand-off from Paths is allowed to keep the path rail open.
+  if (!feedState.pathHandoff) feedState.mode = "feed";
   document.body.dataset.pathMode =
     feedState.mode === "path" && parseHash().view === "feed" ? "1" : "0";
+  feedState.pathHandoff = false;
   renderShell("feed", feedBodyHtml());
   wireFeed();
   // One binding for the mobile dock, one for the desktop top-bar pill. Both

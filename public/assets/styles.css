@@ -44,6 +44,11 @@
   --brand-border: var(--blue-200);
   --brand-fill: var(--blue-800);
   --brand-on: var(--blue-050);
+  /* Navigation controls stay legible in both themes: blue on light, white
+     on dark. These are the only chrome colours that flip so deliberately. */
+  --nav-ink: var(--blue-800);
+  --nav-ink-active: var(--blue-950);
+  --nav-surface-active: var(--brand-surface);
 
   --accent: var(--blue-600);
   --accent-ink: var(--blue-800);
@@ -146,6 +151,9 @@
   --brand-border: var(--blue-200);
   --brand-fill: var(--blue-600);
   --brand-on: var(--blue-950);
+  --nav-ink: #ffffff;
+  --nav-ink-active: #ffffff;
+  --nav-surface-active: var(--blue-100);
   --accent: var(--blue-600);
   --accent-ink: var(--blue-400);
   --accent-fill: var(--blue-600);
@@ -247,8 +255,9 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
   position: sticky;
   top: 0;
   z-index: 30;
-  border-bottom: 1px solid var(--brand-border);
-  background: color-mix(in srgb, var(--brand-bg) 92%, transparent);
+  /* Same surface as the hero: the nav reads as a continuation of it. */
+  border-bottom: 1px solid transparent;
+  background: var(--brand-surface);
   backdrop-filter: blur(14px);
   display: none;
 }
@@ -336,16 +345,16 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
   align-items: center;
   gap: 7px;
   padding: 6px 0;
-  color: var(--brand-muted);
+  color: var(--nav-ink);
   transition: color 0.15s ease;
 }
 
 .topnav a:hover {
-  color: var(--brand-fg);
+  color: var(--nav-ink-active);
 }
 
 .topnav a.is-active {
-  color: var(--brand-fg);
+  color: var(--nav-ink-active);
   font-weight: 500;
 }
 
@@ -490,11 +499,12 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
 
 /*
  * On a phone this is the only navigation there is, so it is one row of
- * icons: the two destinations, the wallet and the search, all the same size
- * and the same weight.
+ * icon-and-label controls: the three destinations, the wallet and search.
+ * All are the same size and weight. The theme toggle lives in the toolbar
+ * under the hero, so this row stays purely navigational.
  *
- * The container never catches a tap — only the row and the theme toggle do —
- * so the content behind stays usable.
+ * The container never catches a tap — only the row does — so the content
+ * behind stays usable.
  */
 .bottomnav {
   position: fixed;
@@ -521,8 +531,8 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 6px 20px;
+  gap: 8px;
+  padding: 6px 14px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--surface) 94%, transparent);
@@ -531,52 +541,36 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
   box-shadow: var(--shadow-float);
 }
 
-/*
- * The theme toggle, alone in the corner. It is a personal setting, not
- * navigation, so it does not belong in the row.
- */
-.nav-theme {
-  position: absolute;
-  right: 16px;
-  bottom: 0;
-  pointer-events: auto;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: var(--shadow-float);
-  color: var(--text-subtle);
-  cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-
-.nav-theme:hover {
-  color: var(--text);
-  border-color: var(--border-strong);
-}
-
-/* Every icon in the row is the same object. */
+/* Every control in the row is the same object: glyph over a short label. */
 .nav-icon {
   pointer-events: auto;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 48px;
+  height: 46px;
+  padding: 0 3px;
   border: none;
   border-radius: 999px;
   background: transparent;
-  color: var(--text-subtle);
+  color: var(--nav-ink);
   cursor: pointer;
   transition: color 0.15s ease, background 0.15s ease, transform 0.12s ease;
 }
 
+.nav-icon-label {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
 .nav-icon:hover {
-  color: var(--text);
+  color: var(--nav-ink-active);
 }
 
 .nav-icon:active {
@@ -584,8 +578,8 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
 }
 
 .nav-icon.is-active {
-  color: var(--brand-fg);
-  background: var(--brand-surface);
+  color: var(--nav-ink-active);
+  background: var(--nav-surface-active);
 }
 
 .nav-icon:disabled {
@@ -1115,27 +1109,16 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
 .feed-toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   margin-bottom: 18px;
 }
 
-.feed-toolbar-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
 /*
- * The theme toggle and the wallet are the same two controls everywhere; only
- * their home changes.
- *
- *   phone            the bottom bar, with the theme alone in the corner
- *   tablet upwards   the right of the top nav panel
+ * The theme toggle sits beside the category menu on phones. From tablet
+ * upwards the top bar already carries one, so this one steps aside.
  */
 @media (min-width: 768px) {
-  .nav-theme {
+  .feed-toolbar .theme-tool {
     display: none;
   }
 }
@@ -1184,6 +1167,16 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
   color: var(--text);
   border-color: transparent;
   background: var(--surface-2);
+}
+
+/* The theme toggle is the same edgeless square beside the menu button. */
+.theme-tool {
+  width: 34px;
+  padding: 0;
+  justify-content: center;
+  gap: 0;
+  border-color: transparent;
+  color: var(--text-muted);
 }
 
 /* The list is the only thing that repaints while the user types. */
@@ -2169,20 +2162,17 @@ pre.code {
 /* ------------------------------------------------------ the mobile tools */
 
 /*
- * When the search takes over the bottom of a phone, everything else steps
- * out of the way: the icon bar and the theme toggle fade, and the composer
- * is left alone on the bottom edge.
+ * When the search takes over the bottom of a phone, the icon bar fades and
+ * the composer is left alone on the bottom edge.
  */
 @media (max-width: 767px) {
-  .shell.is-composing .bottomnav,
-  .shell.is-composing .nav-theme {
+  .shell.is-composing .bottomnav {
     opacity: 0;
     pointer-events: none;
     transform: translateY(10px);
   }
 
-  .bottomnav,
-  .nav-theme {
+  .bottomnav {
     transition: opacity 0.18s ease, transform 0.18s ease;
   }
 

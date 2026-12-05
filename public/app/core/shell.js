@@ -51,7 +51,7 @@ document.addEventListener("keydown", (e) => {
 
 export function navItems() {
   return [
-    { id: "create", href: "#/lock", label: "Lock", icon: "lock" },
+    { id: "create", href: "#/lock", label: "Lock", icon: "plus" },
     { id: "feed", href: "#/", label: "Drops", icon: "drops" },
   ];
 }
@@ -101,14 +101,14 @@ function topbarHtml(activeView) {
 /**
  * The bottom bar.
  *
- * On a phone this is the only navigation there is, so it is a row of icons:
- * the two destinations, the wallet and the search. They are all the same
- * size and the same weight, and the theme toggle sits alone in the corner.
+ * On a phone this is the only navigation there is: five equally weighted
+ * icon-and-label controls. The theme toggle lives with the category menu
+ * in the toolbar under the hero, so the row stays purely navigational.
  */
 function bottomNavHtml(activeView) {
   const items = [
-    { id: "create", href: "#/lock", label: "Lock a link", icon: "lock" },
-    { id: "paths", href: "#/paths", label: "Learning paths", icon: "paths" },
+    { id: "create", href: "#/lock", label: "Lock", icon: "plus" },
+    { id: "paths", href: "#/paths", label: "Paths", icon: "paths" },
     { id: "feed", href: "#/", label: "Drops", icon: "drops" },
   ];
 
@@ -124,41 +124,43 @@ function bottomNavHtml(activeView) {
             ? "is-active"
             : ""
         }" aria-label="${escapeHtml(item.label)}">
-          ${icon(item.icon, "", 18)}
+          ${icon(item.icon, "", 18)}<span class="nav-icon-label">${item.label}</span>
         </a>`
           )
           .join("")}
         ${walletIconHtml()}
         <button type="button" class="nav-icon" id="searchOpenBtn"
-          aria-label="Search the drops">${icon("search", "", 18)}</button>
+          aria-label="Search">
+          ${icon("search", "", 18)}<span class="nav-icon-label">Search</span>
+        </button>
       </div>
-      <button type="button" class="nav-theme" data-theme-toggle aria-label="Toggle theme">
-        ${icon(state.isDarkMode ? "sun" : "moon", "", 16)}
-      </button>
     </nav>`;
 }
 
 /**
  * The wallet, as one of the icons in the bottom bar.
- *
- * It is an account rather than a destination, so it carries no label.
+ * Once connected the address replaces the glyph, but the label stays put.
  */
 function walletIconHtml() {
   return `
-    <button type="button" class="nav-icon" data-connect aria-label="Connect wallet" ${
-      state.connecting ? "disabled" : ""
-    }>
+    <button type="button" class="nav-icon" data-connect
+      aria-label="${state.walletAddress ? "Wallet" : "Connect wallet"}" ${
+        state.connecting ? "disabled" : ""
+      }>
       ${
         state.walletAddress
           ? `<span class="mono nav-wallet-addr">${escapeHtml(
               shortAddress(state.walletAddress)
             )}</span>`
           : icon("wallet", "", 18)
-      }
+      }<span class="nav-icon-label">Wallet</span>
     </button>`;
 }
 
 export function renderShell(activeView, mainHtml) {
+  // Path mode belongs to the feed alone; it must not light up the Paths
+  // icon on any other view after the visitor leaves the feed.
+  if (activeView !== "feed") document.body.dataset.pathMode = "0";
   const root = document.getElementById("root");
   root.innerHTML = `
     <div class="shell is-${escapeHtml(activeView)}">
@@ -177,6 +179,13 @@ export function renderShell(activeView, mainHtml) {
     </div>`;
 
   wireSearchTriggers();
+
+  // "Home" is an explicit exit from a learning path. Bind it on the links
+  // themselves: when the hash is already #/ a hashchange would never fire,
+  // and the path rail would otherwise stick around forever.
+  document.querySelectorAll('a[href="#/"], a[href="#/drops"]').forEach((link) => {
+    link.addEventListener("click", () => bus.emit("feed:home"));
+  });
 
   document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -221,12 +230,17 @@ export function paintWalletButtons() {
   document.querySelectorAll("[data-connect]").forEach((btn) => {
     const compact = btn.classList.contains("nav-icon");
     btn.innerHTML = compact
-      ? state.walletAddress
-        ? `<span class="mono nav-wallet-addr">${escapeHtml(
-            shortAddress(state.walletAddress)
-          )}</span>`
-        : icon("wallet", "", 18)
+      ? `${
+          state.walletAddress
+            ? `<span class="mono nav-wallet-addr">${escapeHtml(
+                shortAddress(state.walletAddress)
+              )}</span>`
+            : icon("wallet", "", 18)
+        }<span class="nav-icon-label">Wallet</span>`
       : short;
+    if (compact) {
+      btn.setAttribute("aria-label", state.walletAddress ? "Wallet" : "Connect wallet");
+    }
   });
 }
 
