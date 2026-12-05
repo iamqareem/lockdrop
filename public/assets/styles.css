@@ -531,8 +531,11 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
+  justify-content: space-between;
+  /* Roomier pill, but never wider than the screen allows. */
+  width: min(100%, 340px);
+  gap: 6px;
+  padding: 6px 16px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--surface) 94%, transparent);
@@ -548,10 +551,11 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  min-width: 48px;
-  height: 46px;
-  padding: 0 3px;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  padding: 0 2px;
   border: none;
   border-radius: 999px;
   background: transparent;
@@ -562,7 +566,7 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
 
 .nav-icon-label {
   font-family: var(--font-sans);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.02em;
@@ -588,7 +592,7 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
 }
 
 .nav-wallet-addr {
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: -0.03em;
   padding: 0 2px;
 }

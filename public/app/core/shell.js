@@ -51,7 +51,7 @@ document.addEventListener("keydown", (e) => {
 
 export function navItems() {
   return [
-    { id: "create", href: "#/lock", label: "Lock", icon: "plus" },
+    { id: "create", href: "#/lock", label: "Post", icon: "plus" },
     { id: "feed", href: "#/", label: "Drops", icon: "drops" },
   ];
 }
@@ -107,9 +107,9 @@ function topbarHtml(activeView) {
  */
 function bottomNavHtml(activeView) {
   const items = [
-    { id: "create", href: "#/lock", label: "Lock", icon: "plus" },
-    { id: "paths", href: "#/paths", label: "Paths", icon: "paths" },
     { id: "feed", href: "#/", label: "Drops", icon: "drops" },
+    { id: "paths", href: "#/paths", label: "Paths", icon: "paths" },
+    { id: "create", href: "#/lock", label: "Post", icon: "plus" },
   ];
 
   return `
@@ -124,14 +124,14 @@ function bottomNavHtml(activeView) {
             ? "is-active"
             : ""
         }" aria-label="${escapeHtml(item.label)}">
-          ${icon(item.icon, "", 18)}<span class="nav-icon-label">${item.label}</span>
+          ${icon(item.icon, "", 20)}<span class="nav-icon-label">${item.label}</span>
         </a>`
           )
           .join("")}
         ${walletIconHtml()}
         <button type="button" class="nav-icon" id="searchOpenBtn"
           aria-label="Search">
-          ${icon("search", "", 18)}<span class="nav-icon-label">Search</span>
+          ${icon("search", "", 20)}<span class="nav-icon-label">Search</span>
         </button>
       </div>
     </nav>`;
@@ -152,7 +152,7 @@ function walletIconHtml() {
           ? `<span class="mono nav-wallet-addr">${escapeHtml(
               shortAddress(state.walletAddress)
             )}</span>`
-          : icon("wallet", "", 18)
+          : icon("wallet", "", 20)
       }<span class="nav-icon-label">Wallet</span>
     </button>`;
 }
@@ -235,7 +235,7 @@ export function paintWalletButtons() {
             ? `<span class="mono nav-wallet-addr">${escapeHtml(
                 shortAddress(state.walletAddress)
               )}</span>`
-            : icon("wallet", "", 18)
+            : icon("wallet", "", 20)
         }<span class="nav-icon-label">Wallet</span>`
       : short;
     if (compact) {
