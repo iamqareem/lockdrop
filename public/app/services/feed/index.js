@@ -204,7 +204,7 @@ function ctaHtml() {
       </div>
       <a class="btn btn-secondary" href="https://t.me/iamqareem"
         target="_blank" rel="noopener noreferrer">
-        Contact ${icon("external", "", 13)}
+        Contact ${brandMark("telegram", "cta-telegram", 14)}
       </a>
     </section>`;
 }
