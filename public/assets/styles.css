@@ -1374,7 +1374,7 @@ main a:not(.btn):not(.brand):not(.nav-icon):not(.card-hit):not(.category-chip):n
   font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--text);
+  color: var(--brand-fill);
 }
 
 .card-badge {
